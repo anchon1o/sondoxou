@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Son do xou</title>
+<meta name="claude:search" content="Botonera de son para shows de teatro e improvisación. Cargas cancións e efectos desde o móbil e cada un queda nun botón grande: música que soa dunha en unha con fundido cruzado, fondos en bucle e efectos que soan por riba. Ten fundido xeral, parar todo e volume, e funciona sen conexión unha vez cargados os ficheiros. Tipo soundboard ou cartucheira de radio.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2f5bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Son do xou">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#121418,#eef0f4);--soft:light-dark(#eef0f4,#1b1e25);--line:light-dark(#d9dce3,#2b2f39);--mu:#2f5bff;--bu:#0e9f8a;--ef:#ff4d6d;--stop:#e11d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+header h1{flex:1;margin:0;font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.hb{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600}
+.hb.pri{background:var(--mu);color:#fff;border-color:var(--mu)}
+.hb.on{background:var(--ink);color:var(--bg)}
+.lang{position:relative}
+.lang>button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;padding:0}
+.lang svg{width:28px;height:19px;border-radius:2px;box-shadow:0 0 0 1px #0002}
+.lang .menu{position:absolute;top:50px;right:0;display:none;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);padding:6px;border-radius:12px;z-index:5}
+.lang.open .menu{display:flex}
+</style>
+<header>
+  <h1 data-i="title">Son do xou</h1>
+  <div class="lang" id="lang"><button id="langBtn" aria-label="Idioma"></button><div class="menu" id="langMenu"></div></div>
+  <button class="hb" id="editBtn" data-i="edit">Editar</button>
+  <button class="hb pri" id="addBtn">+ <span data-i="add">Engadir</span></button>
+  <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus" multiple hidden>
+</header>
+
+<style>
+.now{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+.now b{flex:1;font:700 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .tm{font:700 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.now .fx{font-size:14px;opacity:.8}
+.now.idle b{opacity:.6}
+</style>
+<div class="now idle" id="now"><b id="nowName">Silencio</b><span class="fx" id="nowFx"></span><span class="tm" id="nowTm"></span></div>
+
+<style>
+main{flex:1;padding:12px;padding-bottom:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pad{position:relative;overflow:hidden;min-height:84px;border-radius:14px;border:2px solid var(--c);background:var(--bg);text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:transform .08s}
+.pad:active{transform:scale(.97)}
+.pad .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--c);opacity:.0}
+.pad b{position:relative;font:700 21px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pad small{position:relative;font-size:13px;font-weight:600;color:var(--c);display:flex;justify-content:space-between;gap:6px}
+.pad.on{background:var(--c);color:#fff}
+.pad.on small{color:#fff}
+.pad.on .fill{background:#000;opacity:.22}
+.pad.stopping{opacity:.55}
+.t-musica{--c:var(--mu)}.t-bucle{--c:var(--bu)}.t-efecto{--c:var(--ef)}
+.edit .pad{border-style:dashed}
+.empty{max-width:560px;margin:28px auto;text-align:center}
+.empty h2{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.empty p{margin:0 0 18px;color:light-dark(#4a4f5a,#b5bac5)}
+.empty .hb{height:56px;font-size:19px;padding:0 26px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:12px 0 0;color:light-dark(#4a4f5a,#b5bac5)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+.clear{margin-top:18px;display:none}
+.edit .clear{display:inline-block}
+</style>
+<main id="main">
+  <div class="empty" id="empty">
+    <h2 data-i="emptyT">Carga os teus sons</h2>
+    <p data-i="emptyP">Descarga as cancións de Drive ao móbil e engádeas aquí. Quedan gardadas neste navegador e soan sen internet.</p>
+    <button class="hb pri" id="addBig">+ <span data-i="add">Engadir</span></button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legend" id="legend"></div>
+  <button class="hb clear" id="clearBtn" data-i="clear">Borrar todos</button>
+</main>
+
+<style>
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row label{font-size:14px;font-weight:600;white-space:nowrap}
+input[type=range]{flex:1;height:36px;accent-color:var(--ink)}
+.big{flex:1;height:56px;border-radius:14px;border:0;font:700 22px/1 "Barlow Condensed",sans-serif}
+#fadeBtn{background:var(--soft);border:1px solid var(--line)}
+#secBtn{flex:0 0 64px;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+#stopBtn{background:var(--stop);color:#fff}
+</style>
+<footer>
+  <div class="row"><label for="vol" data-i="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="1"></div>
+  <div class="row">
+    <button class="big" id="fadeBtn" data-i="fade">Fundido</button>
+    <button id="secBtn">3 s</button>
+    <button class="big" id="stopBtn" data-i="stop">PARAR TODO</button>
+  </div>
+</footer>
+
+<style>
+dialog{border:0;border-radius:18px;padding:16px;width:min(440px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+dialog input[type=text]{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:17px;margin-bottom:12px}
+.types{display:grid;gap:6px;margin-bottom:12px}
+.types button{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--c);background:var(--bg)}
+.types button.sel{background:var(--c);color:#fff}
+.types small{display:block;font-size:13px;opacity:.85}
+.drow{display:flex;gap:8px;margin-top:8px}
+.drow .hb{flex:1}
+.del{color:var(--stop)}
+</style>
+<dialog id="sheet">
+  <label for="nm" data-i="name">Nome</label>
+  <input type="text" id="nm" autocomplete="off">
+  <div class="types" id="types"></div>
+  <div class="drow"><button class="hb" id="upBtn" data-i="up">← Antes</button><button class="hb" id="downBtn" data-i="down">Despois →</button></div>
+  <div class="drow"><button class="hb del" id="delBtn" data-i="del">Borrar</button><button class="hb pri" id="closeBtn" data-i="close">Pechar</button></div>
+</dialog>
+
+<script>
+{
+const FL={
+ gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0L30 20" stroke="#0099cc" stroke-width="4.5"/></svg>',
+ es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',
+ ca:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fcdd09"/>'+[1,3,5,7].map(i=>`<rect y="${i*20/9}" width="30" height="${20/9}" fill="#da121a"/>`).join('')+'</svg>',
+ eu:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path d="M0 0L30 20M30 0L0 20" stroke="#009b48" stroke-width="3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="3"/></svg>'
+};
+const TX={
+ gl:{title:'Son do xou',add:'Engadir',edit:'Editar',done:'Feito',vol:'Volume',fade:'Fundido',stop:'PARAR TODO',idle:'Silencio',fx:'efectos',
+  emptyT:'Carga os teus sons',emptyP:'Descarga as cancións de Drive ao móbil e engádeas aquí. Quedan gardadas neste navegador e soan sen internet.',
+  name:'Nome',up:'← Antes',down:'Despois →',del:'Borrar',close:'Pechar',clear:'Borrar todos',sure:'Toca outra vez para confirmar',
+  musica:'Música',bucle:'Fondo en bucle',efecto:'Efecto',
+  hmusica:'Soa unha de cada vez; ao tocar outra, fai fundido',hbucle:'Repítese sen fin ata que a pares',hefecto:'Soa por riba de todo, sen cortar a música'},
+ es:{title:'Sonido del show',add:'Añadir',edit:'Editar',done:'Hecho',vol:'Volumen',fade:'Fundido',stop:'PARAR TODO',idle:'Silencio',fx:'efectos',
+  emptyT:'Carga tus sonidos',emptyP:'Descarga las canciones de Drive al móvil y añádelas aquí. Se quedan guardadas en este navegador y suenan sin internet.',
+  name:'Nombre',up:'← Antes',down:'Después →',del:'Borrar',close:'Cerrar',clear:'Borrar todos',sure:'Toca otra vez para confirmar',
+  musica:'Música',bucle:'Fondo en bucle',efecto:'Efecto',
+  hmusica:'Suena una cada vez; al tocar otra, hace fundido',hbucle:'Se repite sin fin hasta que la pares',hefecto:'Suena por encima de todo, sin cortar la música'},
+ ca:{title:'So del xou',add:'Afegir',edit:'Editar',done:'Fet',vol:'Volum',fade:'Fos',stop:'ATURA-HO TOT',idle:'Silenci',fx:'efectes',
+  emptyT:'Carrega els teus sons',emptyP:'Descarrega les cançons de Drive al mòbil i afegeix-les aquí. Es queden desades en aquest navegador i sonen sense internet.',
+  name:'Nom',up:'← Abans',down:'Després →',del:'Esborrar',close:'Tancar',clear:'Esborrar-los tots',sure:'Toca un altre cop per confirmar',
+  musica:'Música',bucle:'Fons en bucle',efecto:'Efecte',
+  hmusica:'Sona una cada vegada; en tocar-ne una altra, fa fos',hbucle:'Es repeteix sense fi fins que l\'aturis',hefecto:'Sona per sobre de tot, sense tallar la música'},
+ eu:{title:'Ikuskizunaren soinua',add:'Gehitu',edit:'Editatu',done:'Eginda',vol:'Bolumena',fade:'Itzali poliki',stop:'GELDITU DENA',idle:'Isiltasuna',fx:'efektu',
+  emptyT:'Kargatu zure soinuak',emptyP:'Deskargatu abestiak Drivetik mugikorrera eta gehitu hemen. Nabigatzaile honetan gordetzen dira eta internetik gabe entzuten dira.',
+  name:'Izena',up:'← Lehenago',down:'Geroago →',del:'Ezabatu',close:'Itxi',clear:'Guztiak ezabatu',sure:'Sakatu berriro baieztatzeko',
+  musica:'Musika',bucle:'Hondoa begiztan',efecto:'Efektua',
+  hmusica:'Bat aldi berean; beste bat sakatzean, poliki aldatzen da',hbucle:'Behin eta berriz, gelditu arte',hefecto:'Guztiaren gainetik, musika moztu gabe'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const TYPES=['musica','bucle','efecto'];
+let lang=ls.get('sds-lang','gl'); if(!TX[lang]) lang='gl';
+let tracks=[], edit=false, cur=null, fadeS=+ls.get('sds-fade','3'), ctx=null, master=null, clearArm=0;
+const T=k=>TX[lang][k]||TX.gl[k];
+
+// ---- base de datos local ----
+const DB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('sondoshow',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+ all(){return new Promise(res=>{if(!this.db)return res([]);try{const q=this.db.transaction('t').objectStore('t').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
+ put(t){try{this.db&&this.db.transaction('t','readwrite').objectStore('t').put({id:t.id,name:t.name,type:t.type,dur:t.dur,ord:t.ord,blob:t.blob})}catch(e){}},
+ del(id){try{this.db&&this.db.transaction('t','readwrite').objectStore('t').delete(id)}catch(e){}}
+};
+
+// ---- audio ----
+function ac(){
+ if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C();master=ctx.createGain();master.gain.value=+$('vol').value;master.connect(ctx.destination);
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+ if(ctx.state!=='running') ctx.resume().catch(()=>{});
+ return ctx;
+}
+function pl(t){
+ if(t.p) return t.p; ac();
+ const a=new Audio(t.url); a.preload='auto';
+ const s=ctx.createMediaElementSource(a), g=ctx.createGain(); s.connect(g); g.connect(master);
+ a.addEventListener('ended',()=>{t.stopping=false;render()});
+ return t.p={a,g};
+}
+const isOn=t=>t.p&&!t.p.a.paused&&!t.stopping;
+function fade(t,d){
+ const p=t.p; if(!p||p.a.paused) return;
+ const n=ctx.currentTime,g=p.g.gain; g.cancelScheduledValues(n); g.setValueAtTime(g.value,n); g.linearRampToValueAtTime(0,n+d);
+ t.stopping=true; clearTimeout(t.to); t.to=setTimeout(()=>{p.a.pause();t.stopping=false;render()},d*1000+60);
+}
+function play(t){
+ ac();
+ if(t.type!=='efecto') tracks.forEach(o=>{if(o!==t&&o.type!=='efecto'&&isOn(o)) fade(o,Math.min(1.5,fadeS))});
+ const p=pl(t); clearTimeout(t.to); t.stopping=false;
+ p.a.loop=t.type==='bucle'; try{p.a.currentTime=0}catch(e){}
+ const n=ctx.currentTime,g=p.g.gain; g.cancelScheduledValues(n); g.setValueAtTime(0,n); g.linearRampToValueAtTime(1,n+(t.type==='bucle'?0.8:0.03));
+ p.a.play().catch(()=>{});
+}
+function tap(t){
+ if(edit) return openSheet(t);
+ if(isOn(t)) fade(t,t.type==='efecto'?0.25:Math.min(1.5,fadeS)); else play(t);
+ render();
+}
+
+// ---- importar ----
+const getDur=url=>new Promise(res=>{const a=new Audio();let done=0;const f=v=>{if(!done){done=1;res(v)}};a.preload='metadata';a.onloadedmetadata=()=>f(isFinite(a.duration)?a.duration:0);a.onerror=()=>f(0);setTimeout(()=>f(0),5000);a.src=url});
+async function addFiles(list){
+ const fs=[...list].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg|flac|opus)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+ for(const f of fs){
+  const url=URL.createObjectURL(f), dur=await getDur(url);
+  const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),type:dur&&dur<25?'efecto':'musica',dur,ord:tracks.length,blob:f,url,p:null};
+  tracks.push(t); DB.put(t); render();
+ }
+}
+
+// ---- interface ----
+function render(){
+ $('empty').style.display=tracks.length?'none':'';
+ $('main').classList.toggle('edit',edit);
+ $('grid').innerHTML=tracks.map(t=>`<button class="pad t-${t.type}${isOn(t)?' on':''}${t.stopping?' stopping':''}" data-id="${esc(t.id)}"><span class="fill"></span><b>${esc(t.name)}</b><small><span>${esc(T(t.type))}${t.type==='bucle'?' ↻':''}</span><span>${t.dur?fmt(t.dur):''}</span></small></button>`).join('');
+ $('legend').innerHTML=tracks.length?TYPES.map(k=>`<span class="t-${k}">${esc(T(k))}</span>`).join(''):'';
+ $('editBtn').textContent=edit?T('done'):T('edit'); $('editBtn').classList.toggle('on',edit);
+ $('clearBtn').textContent=clearArm?T('sure'):T('clear');
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+ document.title=T('title');
+ $('langBtn').innerHTML=FL[lang];
+ $('langMenu').innerHTML=Object.keys(FL).filter(k=>k!==lang).map(k=>`<button class="hb" data-l="${k}" aria-label="${k}">${FL[k]}</button>`).join('');
+ render();
+}
+function tick(){
+ let mus=null,fx=0;
+ tracks.forEach(t=>{
+  if(!t.p||t.p.a.paused) return;
+  const a=t.p.a,d=a.duration||t.dur||0,el=$('grid').querySelector(`[data-id="${CSS.escape(t.id)}"] .fill`);
+  if(el&&d) el.style.width=(a.currentTime/d*100)+'%';
+  if(t.type==='efecto') fx++; else if(!t.stopping||!mus) mus=t;
+ });
+ const now=$('now');
+ if(mus){const a=mus.p.a,d=a.duration||mus.dur||0;now.classList.remove('idle');$('nowName').textContent=mus.name;$('nowTm').textContent=mus.type==='bucle'?'↻':(d?'-'+fmt(d-a.currentTime):'');}
+ else{now.classList.add('idle');$('nowName').textContent=T('idle');$('nowTm').textContent='';}
+ $('nowFx').textContent=fx?`+${fx} ${T('fx')}`:'';
+ requestAnimationFrame(tick);
+}
+
+// ---- edición ----
+function openSheet(t){
+ cur=t; $('nm').value=t.name; drawTypes(); try{$('sheet').showModal()}catch(e){$('sheet').setAttribute('open','')}
+}
+function drawTypes(){
+ $('types').innerHTML=TYPES.map(k=>`<button class="t-${k}${cur.type===k?' sel':''}" data-t="${k}"><b>${esc(T(k))}</b><small>${esc(T('h'+k))}</small></button>`).join('');
+}
+function save(){tracks.forEach((t,i)=>{t.ord=i;DB.put(t)});render()}
+function move(dir){const i=tracks.indexOf(cur),j=i+dir;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];save()}
+function closeSheet(){try{$('sheet').close()}catch(e){$('sheet').removeAttribute('open')}}
+
+$('addBtn').onclick=$('addBig').onclick=()=>$('file').click();
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('editBtn').onclick=()=>{edit=!edit;clearArm=0;render()};
+$('grid').onclick=e=>{const b=e.target.closest('.pad');if(!b)return;const t=tracks.find(x=>x.id===b.dataset.id);t&&tap(t)};
+$('vol').oninput=e=>{if(master)master.gain.value=+e.target.value};
+$('fadeBtn').onclick=()=>{if(!ctx)return;tracks.forEach(t=>{if(isOn(t))fade(t,fadeS)});render()};
+$('stopBtn').onclick=()=>{if(!ctx)return;tracks.forEach(t=>{if(t.p&&!t.p.a.paused)fade(t,0.12)});render()};
+const SECS=[2,3,5,8];
+const drawSec=()=>$('secBtn').textContent=fadeS+' s';
+$('secBtn').onclick=()=>{fadeS=SECS[(SECS.indexOf(fadeS)+1)%SECS.length]||3;ls.set('sds-fade',fadeS);drawSec()};
+$('langBtn').onclick=()=>$('lang').classList.toggle('open');
+$('langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;ls.set('sds-lang',lang);$('lang').classList.remove('open');applyLang()};
+$('nm').oninput=e=>{cur.name=e.target.value;DB.put(cur);render()};
+$('types').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;cur.type=b.dataset.t;if(cur.p)cur.p.a.loop=cur.type==='bucle';DB.put(cur);drawTypes();render()};
+$('upBtn').onclick=()=>move(-1);
+$('downBtn').onclick=()=>move(1);
+$('delBtn').onclick=()=>{if(cur.p){cur.p.a.pause()}DB.del(cur.id);tracks=tracks.filter(t=>t!==cur);closeSheet();save()};
+$('closeBtn').onclick=closeSheet;
+$('clearBtn').onclick=()=>{if(!clearArm){clearArm=1;render();setTimeout(()=>{clearArm=0;render()},3000);return}
+ tracks.forEach(t=>{if(t.p)t.p.a.pause();DB.del(t.id)});tracks=[];clearArm=0;edit=false;render()};
+
+drawSec(); applyLang();
+DB.open().then(()=>DB.all()).then(rows=>{
+ tracks=rows.filter(r=>r.blob).sort((a,b)=>a.ord-b.ord).map(r=>({...r,url:URL.createObjectURL(r.blob),p:null}));
+ render();
+});
+requestAnimationFrame(tick);
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
