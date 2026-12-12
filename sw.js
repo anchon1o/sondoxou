@@ -1,5 +1,5 @@
 // Son do xou: garda a app no móbil para que abra sen internet
-const CACHE = 'sondoxou-v1';
+const CACHE = 'sondoxou-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const ok = url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  const ok = url.origin === location.origin || /(fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net)$/.test(url.hostname);
   if (!ok) return;
   e.respondWith(
     caches.open(CACHE).then(async c => {
