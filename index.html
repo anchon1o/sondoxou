@@ -54,13 +54,19 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-i
 
 <style>
 #strips{display:grid;gap:6px;padding:0 10px}
-.strip{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--c);color:#fff}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--c);color:#fff}
 .strip .nm{flex:1;display:flex;flex-direction:column}
 .strip .nm b{font:700 19px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .nm small{font-size:13px;font-variant-numeric:tabular-nums;opacity:.9}
 .strip input{width:84px;accent-color:#fff}
 .strip button{height:44px;min-width:44px;border-radius:10px;border:0;background:#fff3;color:#fff;font-weight:700;padding:0 10px}
 .strip button.rs{background:#fff;color:#000}
+.strip input{flex:none}
+.scrub{flex-basis:100%;position:relative;height:30px;margin:0 6px 2px 0;touch-action:none;cursor:pointer}
+.scrub::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:#fff5}
+.scrub .lp{position:absolute;top:9px;height:12px;border-radius:3px;background:#fff4;border:1px solid #fffa}
+.scrub .pf{position:absolute;left:0;top:13px;height:4px;border-radius:2px;background:#fff}
+.scrub .ph{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006}
 .idle{padding:8px 12px;margin:0 10px;border-radius:12px;background:var(--soft);font:700 19px/1.1 "Barlow Condensed",sans-serif;color:var(--mut)}
 </style>
 <div id="strips"></div>
@@ -77,9 +83,14 @@ main{padding:10px 10px 150px}
 .pad small{position:relative;font-size:13px;font-weight:600;color:var(--c);display:flex;justify-content:space-between;gap:6px}
 .pad.on{background:var(--c);color:#fff}.pad.on small{color:#fff}.pad.on .fill{opacity:.22}
 .pad.stopping{opacity:.55}
-.pad.wait{border-style:dotted}
-.pad.miss{opacity:.4;border-style:dashed}
-.editing .pad{border-style:dashed;padding-right:46px}
+.pad.wait{opacity:.7}
+.pad.miss{opacity:.4}
+.editing .pad{padding-right:46px}
+/* liña segundo o tipo: música continua, efecto punteada, fondo ondulada */
+.pad.t-efecto{border:3px dotted var(--c)}
+.pad.t-fondo,.bx.t-fondo{border-color:transparent}
+.pad.t-fondo::before,.bx.t-fondo::before{content:"";position:absolute;inset:-3px;background:var(--c);pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") bottom left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/8px 16px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top right/8px 16px repeat-y;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") bottom left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/8px 16px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top right/8px 16px repeat-y}
+.pad.on.t-fondo::before{background:#fff8}
 .pad .hd{display:none;position:absolute;top:0;right:0;width:44px;height:44px;place-items:center;font-size:22px;color:var(--c);touch-action:none;cursor:grab}
 .editing .pad .hd{display:grid}
 .pad.on .hd{color:#fff}
@@ -96,7 +107,9 @@ main{padding:10px 10px 150px}
 .empty h2{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 10px}
 .empty p{margin:0 0 16px;color:var(--mut)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:12px 0 0;color:var(--mut)}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+.legend span{display:flex;align-items:center;gap:6px}
+.bx{position:relative;display:inline-block;width:26px;height:16px;border-radius:5px;border:2px solid var(--c)}
+.bx.t-efecto{border:3px dotted var(--c)}
 </style>
 <main id="main">
   <div id="editBar">
@@ -118,7 +131,13 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);bor
 input[type=range]{flex:1;height:34px;accent-color:var(--ink)}
 .big{flex:1;height:54px;border-radius:14px;border:0;font:700 22px/1 "Barlow Condensed",sans-serif}
 #fadeBtn{background:var(--soft);border:1px solid var(--line)}
-#secBtn{flex:0 0 62px;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+#secBtn{flex:0 0 70px;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;touch-action:none;line-height:1}
+#secBtn small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.fd{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.fd output{font:700 52px/1 "Barlow Condensed",sans-serif;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+.fd .ib{width:56px;height:56px;font-size:26px}
+#fdr{width:100%}
+.fd input{width:110px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--soft);text-align:center;font:700 32px/1 "Barlow Condensed",sans-serif}
 #stopBtn{background:var(--stop);color:#fff}
 </style>
 <footer>
@@ -219,10 +238,10 @@ eu:{edit:'Editatu',done:'Eginda',add:'Gehitu soinuak',lib:'Liburutegitik',norm:'
  needNet:'Internet eta saioa hasita behar dira',space:'Lekua: doako planak 1 GB du zure aplikazio guztientzat; 3 minutuko MP3 batek 5 MB inguru hartzen ditu.'}
 };
 const TX2={
- gl:{section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.'},
- es:{section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.'},
- ca:{section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.'},
- eu:{section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.'}
+ gl:{section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.',fadeT:'Segundos de fundido',fadeHint:'Tamén podes arrastrar o botón dos segundos cara arriba ou cara abaixo.'},
+ es:{section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.',fadeT:'Segundos de fundido',fadeHint:'También puedes arrastrar el botón de los segundos hacia arriba o hacia abajo.'},
+ ca:{section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.',fadeT:'Segons de fos',fadeHint:'També pots arrossegar el botó dels segons cap amunt o cap avall.'},
+ eu:{section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.',fadeT:'Itzaltzeko segundoak',fadeHint:'Segundoen botoia gora edo behera ere arrasta dezakezu.'}
 };for(const k in TX2)Object.assign(TX[k],TX2[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
@@ -355,6 +374,18 @@ function stopV(v,d){
  v.stopping=true;clearTimeout(v.to);v.to=setTimeout(()=>killV(v),d*1000+60);render();
 }
 function killV(v){clearTimeout(v.to);if(v.kind==='buf'){try{v.src.onended=null;v.src.stop()}catch(e){}}else v.e.a.pause();if(voices.get(v.s.id)===v)voices.delete(v.s.id);render()}
+function seekV(v,t){
+ if(!v||v.stopping)return;
+ if(v.kind==='el'){const d=v.e.a.duration||0;try{v.e.a.currentTime=Math.max(0,Math.min(d-0.05,t))}catch(e){}return}
+ t=Math.max(0,Math.min(v.dur-0.05,t));
+ if(v.loopOn&&t>=v.le){v.loopOn=false} // se vas alén do fin do bucle, sae del
+ const old=v.src;old.onended=null;try{old.stop()}catch(e){}
+ const src=ctx.createBufferSource();src.buffer=old.buffer;src.loop=v.loopOn;src.loopStart=v.ls;src.loopEnd=v.le;src.connect(v.vg);
+ const n=ctx.currentTime;src.start(n,t);v.src=src;
+ if(v.loopOn){v.t0=n;v.off=t}else{v.pr=t;v.tr=n}
+ src.onended=()=>{if(voices.get(v.s.id)===v){voices.delete(v.s.id);render()}};
+ render();
+}
 function resolveV(v){if(v.kind!=='buf'||!v.loopOn)return;v.pr=posOf(v);v.tr=ctx.currentTime;v.loopOn=false;v.src.loop=false;render()}
 function tap(s){
  if(edit)return openSound(s);
@@ -488,20 +519,27 @@ function render(){
   html+=`<button class="pad t-${s.tipo}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span><b>${esc(s.nome)}</b><small><span>${ICON[s.tipo]||''} ${esc(T(s.tipo))}${s.bucle?' ↻':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(s.dur):''}</span></small></button>`;
  }
  $('grid').innerHTML=html;
- $('legend').innerHTML=L.length?TYPES.map(k=>`<span class="t-${k}">${esc(T(k))}</span>`).join(''):'';
+ const LG_SVG={musica:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+  efecto:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/>',
+  fondo:'<path d="M2 3q3-2.4 6.5 0t6.5 0 6.5 0 6.5 0M2 15q3-2.4 6.5 0t6.5 0 6.5 0 6.5 0M2 3q-2.4 3 0 6t0 6M28 3q-2.4 3 0 6t0 6" fill="none" stroke="currentColor" stroke-width="2"/>'};
+ $('legend').innerHTML=L.length?TYPES.map(k=>`<span class="t-${k}"><svg viewBox="0 0 30 18" width="30" height="18" style="color:var(--c)">${LG_SVG[k]}</svg>${ICON[k]} ${esc(T(k))}</span>`).join(''):'';
  drawStrips();
 }
 function drawStrips(){
  const vs=[...voices.values()].filter(v=>v.s.tipo!=='efecto'||v.s.bucle).sort((a,b)=>TYPES.indexOf(a.s.tipo)-TYPES.indexOf(b.s.tipo));
  const fx=[...voices.values()].filter(v=>v.s.tipo==='efecto'&&!v.s.bucle).length;
- $('strips').innerHTML=vs.length?vs.map(v=>`<div class="strip t-${v.s.tipo}"${styleOf(v.s)} data-id="${esc(v.s.id)}"><div class="nm"><b>${esc(v.s.nome)}</b><small data-t></small></div>${v.s.tipo!=='efecto'?`<input type="range" min="0" max="1" step="0.01" value="${layerVol[v.s.tipo]}" data-ly="${v.s.tipo}" aria-label="${esc(T('vol'))}">`:''}${v.kind==='buf'&&v.loopOn?`<button class="rs" data-a="rs">${esc(T('resolve'))}</button>`:''}<button data-a="st" aria-label="stop">■</button></div>`).join(''):`<div class="idle">${esc(T('idle'))}${fx?' · +'+fx+' '+esc(T('efecto')):''}</div>`;
+ $('strips').innerHTML=vs.length?vs.map(v=>`<div class="strip t-${v.s.tipo}"${styleOf(v.s)} data-id="${esc(v.s.id)}"><div class="nm"><b>${esc(v.s.nome)}</b><small data-t></small></div>${v.s.tipo!=='efecto'?`<input type="range" min="0" max="1" step="0.01" value="${layerVol[v.s.tipo]}" data-ly="${v.s.tipo}" aria-label="${esc(T('vol'))}">`:''}${v.kind==='buf'&&v.loopOn?`<button class="rs" data-a="rs">${esc(T('resolve'))}</button>`:''}<button data-a="st" aria-label="stop">■</button><div class="scrub" data-sc><div class="lp"></div><div class="pf"></div><div class="ph"></div></div></div>`).join(''):`<div class="idle">${esc(T('idle'))}${fx?' · +'+fx+' '+esc(T('efecto')):''}</div>`;
 }
 function tick(){
  voices.forEach(v=>{
   const p=posOf(v),d=v.kind==='buf'?v.dur:(v.e.a.duration||v.s.dur||0);
   const pad=$('grid').querySelector(`[data-id="${CSS.escape(v.s.id)}"] .fill`);if(pad&&d)pad.style.width=Math.min(100,p/d*100)+'%';
   const st=$('strips').querySelector(`[data-id="${CSS.escape(v.s.id)}"] [data-t]`);
-  if(st)st.textContent=v.kind==='buf'&&v.loopOn?`↻ ${fmt(p)} · ${fmt(v.ls)}–${fmt(v.le)}`:`${fmt(p)} / -${fmt(d-p)}`;
+  const q=scrub&&scrub.v===v?scrub.t:p;
+  if(st)st.textContent=v.kind==='buf'&&v.loopOn?`↻ ${fmt(q)} · ${fmt(v.ls)}–${fmt(v.le)}`:`${fmt(q)} / -${fmt(d-q)}`;
+  const sc=$('strips').querySelector(`[data-id="${CSS.escape(v.s.id)}"] .scrub`);
+  if(sc&&d){const pc=Math.min(100,q/d*100);sc.querySelector('.pf').style.width=pc+'%';sc.querySelector('.ph').style.left=pc+'%';
+   const lp=sc.querySelector('.lp');if(v.kind==='buf'&&v.loopOn){lp.style.display='';lp.style.left=v.ls/d*100+'%';lp.style.width=(v.le-v.ls)/d*100+'%'}else lp.style.display='none'}
  });
  if(prev&&sheetWave)drawWave();
  requestAnimationFrame(tick);
@@ -511,7 +549,7 @@ function applyLang(){
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
  $('langBtn').innerHTML=FL[lang];
  $('langMenu').innerHTML=Object.keys(FL).filter(k=>k!==lang).map(k=>`<button class="ib" data-l="${k}" aria-label="${k}">${FL[k]}</button>`).join('');
- render();baseStatus();
+ render();baseStatus();if(typeof drawSec==='function')drawSec();
 }
 
 // ---------- follas (diálogos) ----------
@@ -713,8 +751,37 @@ $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)
 $('vol').oninput=e=>{if(master)master.gain.value=+e.target.value};
 $('fadeBtn').onclick=()=>{if(!ctx)return;voices.forEach(v=>{if(!v.stopping)stopV(v,fadeS)})};
 $('stopBtn').onclick=()=>{if(!ctx)return;voices.forEach(v=>stopV(v,0.1))};
-const SECS=[2,3,5,8];const drawSec=()=>$('secBtn').textContent=fadeS+' s';
-$('secBtn').onclick=()=>{fadeS=SECS[(SECS.indexOf(fadeS)+1)%SECS.length]||3;ls.set('sdx-fade',fadeS);drawSec()};
+// --- arrastrar a posición dunha pista que soa ---
+let scrub=null;
+const scrubT=(el,v,x)=>{const r=el.getBoundingClientRect(),d=v.kind==='buf'?v.dur:(v.e.a.duration||v.s.dur||0);return Math.max(0,Math.min(1,(x-r.left)/r.width))*d};
+$('strips').addEventListener('pointerdown',e=>{const el=e.target.closest('.scrub');if(!el)return;const v=voices.get(el.closest('.strip').dataset.id);if(!v)return;
+ e.preventDefault();scrub={el,v,t:scrubT(el,v,e.clientX)};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+addEventListener('pointermove',e=>{if(scrub)scrub.t=scrubT(scrub.el,scrub.v,e.clientX)});
+const endScrub=()=>{if(!scrub)return;const s0=scrub;scrub=null;seekV(s0.v,s0.t)};
+addEventListener('pointerup',endScrub);addEventListener('pointercancel',()=>{scrub=null});
+
+// --- segundos de fundido ---
+const fmtS=x=>String(Math.round(x*10)/10).replace('.',lang==='es'||lang==='gl'||lang==='ca'||lang==='eu'?',':'.');
+const setFade=x=>{fadeS=Math.max(0.5,Math.min(20,Math.round(x*2)/2));ls.set('sdx-fade',fadeS);drawSec();const o=$('fdv');if(o){o.value=fmtS(fadeS);$('fdr').value=fadeS}};
+const drawSec=()=>$('secBtn').innerHTML=`${fmtS(fadeS)} s<small>${esc(T('fade'))}</small>`;
+function openFade(){
+ openSheet(`<h3>${esc(T('fadeT'))}</h3>
+ <div class="fd"><button class="ib" data-fd="-0.5" aria-label="menos">−</button><input id="fdv" inputmode="decimal" value="${fmtS(fadeS)}" aria-label="${esc(T('fadeT'))}"><button class="ib" data-fd="0.5" aria-label="máis">+</button></div>
+ <input type="range" id="fdr" min="0.5" max="20" step="0.5" value="${fadeS}">
+ <div class="drow">${[1,2,3,5,8,12].map(x=>`<button class="hb" data-fp="${x}">${x} s</button>`).join('')}</div>
+ <p class="hint">${esc(T('fadeHint'))}</p>
+ <div class="drow"><button class="hb pri" data-x>${esc(T('close'))}</button></div>`,()=>{
+  body.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>setFade(fadeS+ +b.dataset.fd));
+  body.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>setFade(+b.dataset.fp));
+  $('fdr').oninput=e=>setFade(+e.target.value);
+  $('fdv').onchange=e=>{const n=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(n))setFade(n);else e.target.value=fmtS(fadeS)};
+ });
+}
+let sd=null;
+$('secBtn').addEventListener('pointerdown',e=>{sd={y:e.clientY,v:fadeS,moved:false};try{$('secBtn').setPointerCapture(e.pointerId)}catch(x){}});
+$('secBtn').addEventListener('pointermove',e=>{if(!sd)return;const dy=sd.y-e.clientY;if(Math.abs(dy)>6)sd.moved=true;if(sd.moved)setFade(sd.v+Math.round(dy/14)*0.5)});
+$('secBtn').addEventListener('pointerup',()=>{if(sd&&!sd.moved)openFade();sd=null});
+$('secBtn').addEventListener('pointercancel',()=>{sd=null});
 $('langBtn').onclick=()=>$('lang').classList.toggle('open');
 $('langMenu').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;ls.set('sdx-lang',lang);$('lang').classList.remove('open');applyLang()};
 body.addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeSheet()});
@@ -722,7 +789,7 @@ addEventListener('online',()=>{baseStatus();sync()});addEventListener('offline',
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})},{passive:true});
 
 // ---------- arranque ----------
-drawSec();applyLang();
+applyLang();drawSec();
 (async()=>{
  await DB.open();
  const m=await DB.get('meta','remote');if(m&&m.lists)R=m;
