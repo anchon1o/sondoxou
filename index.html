@@ -75,28 +75,48 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-i
 main{padding:10px 10px 150px}
 #editBar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .editing #editBar{display:flex}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.pad{position:relative;overflow:hidden;min-height:76px;border-radius:14px;border:2px solid var(--c);background:var(--bg);text-align:left;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;transition:transform .08s}
+.grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:6px;--sp:8;--se:6}
+@media(min-width:600px){.grid{gap:8px;--sp:6;--se:4}}
+@media(min-width:1000px){.grid{--sp:4;--se:3}}
+.it{grid-column:span var(--sp)}
+.pad.t-efecto{grid-column:span var(--se)}
+.pad{position:relative;overflow:hidden;min-height:70px;border-radius:12px;border:2px solid var(--c);background:var(--bg);text-align:left;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;transition:transform .08s}
 .pad:active{transform:scale(.97)}
 .pad .fill{position:absolute;inset:0 auto 0 0;width:0;background:#000;opacity:0}
-.pad b{position:relative;font:700 20px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pad b{position:relative;font:700 18px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pad small{position:relative;font-size:13px;font-weight:600;color:var(--c);display:flex;justify-content:space-between;gap:6px}
 .pad.on{background:var(--c);color:#fff}.pad.on small{color:#fff}.pad.on .fill{opacity:.22}
 .pad.stopping{opacity:.55}
 .pad.wait{opacity:.7}
 .pad.miss{opacity:.4}
-.editing .pad{padding-right:46px}
 /* liña segundo o tipo: música continua, efecto punteada, fondo ondulada */
 .pad.t-efecto{border:3px dotted var(--c)}
 .pad.t-fondo,.bx.t-fondo{border-color:transparent}
 .pad.t-fondo::before,.bx.t-fondo::before{content:"";position:absolute;inset:-3px;background:var(--c);pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") bottom left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/8px 16px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top right/8px 16px repeat-y;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") bottom left/16px 8px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top left/8px 16px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 16'%3E%3Cpath d='M4 0Q0 4 4 8T4 16' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") top right/8px 16px repeat-y}
 .pad.on.t-fondo::before{background:#fff8}
-.pad .hd{display:none;position:absolute;top:0;right:0;width:44px;height:44px;place-items:center;font-size:22px;color:var(--c);touch-action:none;cursor:grab}
+@media(max-width:599px){.pad{padding:7px 8px}.pad b{font-size:16px}}
+/* efectos: máis pequenos e sinxelos */
+.pad.t-efecto{min-height:46px;padding:6px 8px;justify-content:center}
+.pad.t-efecto b{font-size:15px;-webkit-line-clamp:2}
+.pad.t-efecto small{display:none}
+.pad .hd{display:none;position:absolute;right:0;bottom:0;width:38px;height:38px;place-items:center;font-size:20px;color:var(--c);touch-action:none;cursor:grab;background:var(--bg);border-top-left-radius:10px}
+.pad.t-efecto .hd{width:30px;height:30px;font-size:16px}
+.editing .pad small span:last-child{visibility:hidden}
+/* separadores */
+.gap{min-height:46px;position:relative;border-radius:12px}
+.brk{grid-column:1/-1;position:relative;min-height:2px}
+.it .lb,.it .dx{display:none}
+.editing .gap,.editing .brk{display:flex;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;font-weight:600;padding:0 4px 0 6px;min-height:46px}
+.editing .brk{min-height:36px}
+.editing .it .lb{display:block;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editing .it .dx{display:grid;place-items:center;flex:none;width:32px;height:32px;border:0;border-radius:8px;background:var(--soft);font-size:14px;padding:0}
+.gap .hd,.brk .hd{position:static;display:none;flex:none;width:36px;height:40px;font-size:22px;color:var(--mut);background:none}
+.editing .gap .hd,.editing .brk .hd{display:grid}
 .editing .pad .hd{display:grid}
-.pad.on .hd{color:#fff}
-.pad.dragging{z-index:9;box-shadow:0 12px 30px #0005;pointer-events:none;transition:none}
-.pad.over-b{box-shadow:inset 5px 0 0 var(--ink)}
-.pad.over-a{box-shadow:inset -5px 0 0 var(--ink)}
+.pad.on .hd{color:#fff;background:transparent}
+.it.dragging{z-index:9;box-shadow:0 12px 30px #0005;pointer-events:none;transition:none}
+.it.over-b{box-shadow:inset 5px 0 0 var(--ink)}
+.it.over-a{box-shadow:inset -5px 0 0 var(--ink)}
 .sec{grid-column:1/-1;font:700 17px/1.1 "Barlow Condensed",sans-serif;color:var(--mut);padding:8px 2px 0;border-bottom:1px solid var(--line)}
 .sec:first-child{padding-top:0}
 .sw{display:flex;flex-wrap:wrap;gap:6px}
@@ -116,6 +136,9 @@ main{padding:10px 10px 150px}
     <button class="hb pri" id="addBtn">+ <span data-i="add">Engadir sons</span></button>
     <button class="hb" id="libBtn" data-i="lib">Da biblioteca</button>
     <button class="hb" id="normBtn" data-i="norm">Igualar volumes</button>
+    <button class="hb" id="gapBtn" data-i="addOco">+ Oco</button>
+    <button class="hb" id="brkBtn" data-i="addSalto">+ Salto</button>
+    <button class="hb" id="sortBtn" data-i="sortType">Ordenar por tipo</button>
     <p class="hint" style="flex-basis:100%;margin:0" data-i="dragHint"></p>
   </div>
   <div class="empty" id="empty"><h2 id="emptyT"></h2><p id="emptyP"></p><button class="hb pri" id="emptyBtn"></button></div>
@@ -238,10 +261,10 @@ eu:{edit:'Editatu',done:'Eginda',add:'Gehitu soinuak',lib:'Liburutegitik',norm:'
  needNet:'Internet eta saioa hasita behar dira',space:'Lekua: doako planak 1 GB du zure aplikazio guztientzat; 3 minutuko MP3 batek 5 MB inguru hartzen ditu.'}
 };
 const TX2={
- gl:{section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.',fadeT:'Segundos de fundido',fadeHint:'Tamén podes arrastrar o botón dos segundos cara arriba ou cara abaixo.'},
- es:{section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.',fadeT:'Segundos de fundido',fadeHint:'También puedes arrastrar el botón de los segundos hacia arriba o hacia abajo.'},
- ca:{section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.',fadeT:'Segons de fos',fadeHint:'També pots arrossegar el botó dels segons cap amunt o cap avall.'},
- eu:{section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.',fadeT:'Itzaltzeko segundoak',fadeHint:'Segundoen botoia gora edo behera ere arrasta dezakezu.'}
+ gl:{oco:'Oco',salto:'Salto de liña',addOco:'+ Oco',addSalto:'+ Salto de liña',sortType:'Ordenar por tipo',section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.',fadeT:'Segundos de fundido',fadeHint:'Tamén podes arrastrar o botón dos segundos cara arriba ou cara abaixo.'},
+ es:{oco:'Hueco',salto:'Salto de línea',addOco:'+ Hueco',addSalto:'+ Salto de línea',sortType:'Ordenar por tipo',section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.',fadeT:'Segundos de fundido',fadeHint:'También puedes arrastrar el botón de los segundos hacia arriba o hacia abajo.'},
+ ca:{oco:'Buit',salto:'Salt de línia',addOco:'+ Buit',addSalto:'+ Salt de línia',sortType:'Ordenar per tipus',section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.',fadeT:'Segons de fos',fadeHint:'També pots arrossegar el botó dels segons cap amunt o cap avall.'},
+ eu:{oco:'Hutsunea',salto:'Lerro-jauzia',addOco:'+ Hutsunea',addSalto:'+ Lerro-jauzia',sortType:'Motaren arabera ordenatu',section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.',fadeT:'Itzaltzeko segundoak',fadeHint:'Segundoen botoia gora edo behera ere arrasta dezakezu.'}
 };for(const k in TX2)Object.assign(TX[k],TX2[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
@@ -275,21 +298,27 @@ let dirty=new Set(JSON.parse(ls.get('sdx-dirty','[]')));
 const saveDirty=()=>ls.set('sdx-dirty',JSON.stringify([...dirty]));
 const isLocal=()=>cur==='local';
 const curListObj=()=>R.lists.find(l=>l.id===cur);
-function listSounds(){
+function listAll(){
  if(isLocal()) return LOC.slice().sort((a,b)=>a.orde-b.orde);
  const by=new Map(R.sons.map(s=>[s.id,s]));
- return R.items.filter(i=>i.lista_id===cur).sort((a,b)=>a.orde-b.orde).map(i=>by.get(i.son_id)).filter(Boolean);
+ const a=R.items.filter(i=>i.lista_id===cur).map(i=>({o:i.orde,e:by.get(i.son_id)})).filter(x=>x.e);
+ const b=(R.seps||[]).filter(x=>x.lista_id===cur).map(x=>({o:x.orde,e:x}));
+ return a.concat(b).sort((x,y)=>x.o-y.o).map(x=>x.e);
 }
+const listSounds=()=>listAll().filter(x=>!x.sep);
 const ICON={musica:'♪',fondo:'≈',efecto:'✦'};
-const itemOf=s=>s.local?s:(R.items.find(i=>i.lista_id===cur&&i.son_id===s.id)||{});
+const itemOf=s=>s.local||s.sep?s:(R.items.find(i=>i.lista_id===cur&&i.son_id===s.id)||{});
 const corOf=s=>{const c=itemOf(s).cor||'';return /^#[0-9a-f]{6}$/i.test(c)?c:''};
 const grpOf=s=>String(itemOf(s).grupo||'').trim();
 const styleOf=s=>corOf(s)?` style="--c:${corOf(s)}"`:'';
 let dirtyI=new Set(JSON.parse(ls.get('sdx-dirtyi','[]')));
 const saveDirtyI=()=>ls.set('sdx-dirtyi',JSON.stringify([...dirtyI]));
 let itTimer;
+let dirtyS=new Set(JSON.parse(ls.get('sdx-dirtys','[]'))),delS=new Set(JSON.parse(ls.get('sdx-dels','[]')));
+const saveDirtyS=()=>{ls.set('sdx-dirtys',JSON.stringify([...dirtyS]));ls.set('sdx-dels',JSON.stringify([...delS]))};
 function markItem(s){
  if(s.local){markSave(s);return}
+ if(s.sep){dirtyS.add(s.id);saveDirtyS();saveMeta();clearTimeout(itTimer);itTimer=setTimeout(()=>{if(canNet())pushItems()},600);return}
  const it=itemOf(s);if(!it.son_id)return;dirtyI.add(it.lista_id+'|'+it.son_id);saveDirtyI();saveMeta();
  clearTimeout(itTimer);itTimer=setTimeout(()=>{if(canNet())pushItems()},600);
 }
@@ -298,6 +327,29 @@ async function pushItems(){
   .map(i=>({lista_id:i.lista_id,son_id:i.son_id,orde:i.orde,cor:i.cor||null,grupo:i.grupo||null}));
  if(rows.length){const r=await sb.from('sdx_lista_sons').upsert(rows,{onConflict:'lista_id,son_id'});if(r.error){status(T('err')+r.error.message,true);return}}
  dirtyI.clear();saveDirtyI();
+ const sr=[...dirtyS].map(id=>(R.seps||[]).find(x=>x.id===id)).filter(Boolean).map(x=>({id:x.id,lista_id:x.lista_id,tipo:x.sep,orde:x.orde,grupo:x.grupo||null}));
+ if(sr.length){const r=await sb.from('sdx_seps').upsert(sr);if(r.error){status(T('err')+r.error.message,true);return}}
+ if(delS.size){const r=await sb.from('sdx_seps').delete().in('id',[...delS]);if(r.error){status(T('err')+r.error.message,true);return}}
+ dirtyS.clear();delS.clear();saveDirtyS();
+}
+function newSep(tipo,grupo){
+ if(isLocal()){const o={id:'L'+uid(),sep:tipo,orde:0,grupo:grupo||null,local:true};LOC.push(o);return o}
+ const o={id:uid(),sep:tipo,lista_id:cur,orde:0,grupo:grupo||null};(R.seps=R.seps||[]).push(o);return o;
+}
+function dropSep(x){
+ if(x.local){LOC=LOC.filter(y=>y!==x);DB.del('loc',x.id);return}
+ R.seps=(R.seps||[]).filter(y=>y!==x);dirtyS.delete(x.id);delS.add(x.id);saveDirtyS();saveMeta();
+ clearTimeout(itTimer);itTimer=setTimeout(()=>{if(canNet())pushItems()},300);
+}
+function addSep(tipo){const L=listAll(),o=newSep(tipo,L.length?grpOf(L[L.length-1]):null);applyOrder([...L,o])}
+let sortArm=0;
+function sortByType(){
+ const E=listAll(),secs=[];E.forEach(e=>{const g=grpOf(e);if(!secs.includes(g))secs.push(g)});
+ const S=E.filter(e=>!e.sep).map((s,i)=>({s,i})).sort((a,b)=>secs.indexOf(grpOf(a.s))-secs.indexOf(grpOf(b.s))||TYPES.indexOf(a.s.tipo)-TYPES.indexOf(b.s.tipo)||a.i-b.i).map(x=>x.s);
+ E.filter(e=>e.sep).forEach(dropSep);
+ const out=[];let pg,pt;
+ for(const x of S){const g=grpOf(x);if(out.length&&g===pg&&x.tipo!==pt)out.push(newSep('salto',g));out.push(x);pg=g;pt=x.tipo}
+ applyOrder(out);
 }
 function applyOrder(arr){arr.forEach((s,i)=>{const it=itemOf(s);it.orde=i;markItem(s)});render()}
 const fromRow=r=>({id:r.id,nome:r.nome,ruta:r.ruta,tipo:r.tipo,bucle:!!r.bucle,bi:r.bucle_ini,bf:r.bucle_fin,vol:r.volume??1,dur:r.dur});
@@ -436,10 +488,10 @@ async function sync(){
  if(!canNet()||syncing)return;syncing=true;status(T('syncing'),false,true);
  try{
   await pushDirty();
-  const [l,s,i]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*')]);
-  const er=l.error||s.error||i.error;if(er)throw er;
+  const [l,s,i,sp]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*'),sb.from('sdx_seps').select('*')]);
+  const er=l.error||s.error||i.error||sp.error;if(er)throw er;
   const keep=new Map(R.sons.map(x=>[x.id,x]));
-  R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data};
+  R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data,seps:sp.data.map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo}))};
   await saveMeta();
   if(((!isLocal()&&!curListObj())||(isLocal()&&!LOC.length))&&R.lists[0]){cur=R.lists[0].id;ls.set('sdx-list',cur)}
   const have=new Set((await DB.keys('blob'))||[]);
@@ -458,10 +510,10 @@ async function loadUrls(){
 }
 const saveTimers=new Map();
 function markSave(s){
- if(s.local){DB.put('loc',{id:s.id,nome:s.nome,tipo:s.tipo,bucle:s.bucle,bi:s.bi,bf:s.bf,vol:s.vol,dur:s.dur,orde:s.orde,cor:s.cor||null,grupo:s.grupo||null,local:true});return}
+ if(s.local){DB.put('loc',{id:s.id,sep:s.sep||null,nome:s.nome,tipo:s.tipo,bucle:s.bucle,bi:s.bi,bf:s.bf,vol:s.vol,dur:s.dur,orde:s.orde,cor:s.cor||null,grupo:s.grupo||null,local:true});return}
  clearTimeout(saveTimers.get(s.id));
  saveTimers.set(s.id,setTimeout(async()=>{
-  if(s.local){DB.put('loc',{id:s.id,nome:s.nome,tipo:s.tipo,bucle:s.bucle,bi:s.bi,bf:s.bf,vol:s.vol,dur:s.dur,orde:s.orde,cor:s.cor||null,grupo:s.grupo||null,local:true});return}
+  if(s.local){DB.put('loc',{id:s.id,sep:s.sep||null,nome:s.nome,tipo:s.tipo,bucle:s.bucle,bi:s.bi,bf:s.bf,vol:s.vol,dur:s.dur,orde:s.orde,cor:s.cor||null,grupo:s.grupo||null,local:true});return}
   saveMeta();dirty.add(s.id);saveDirty();if(canNet())pushDirty();
  },500));
 }
@@ -499,24 +551,25 @@ async function addFiles(list){
 // ---------- debuxo ----------
 function render(){
  document.body.classList.toggle('editing',edit);
- const L=listSounds(),lo=curListObj();
+ const E=listAll(),L=E.filter(x=>!x.sep),lo=curListObj();
  $('listName').textContent=isLocal()?T('local'):(lo?lo.nome:T('lists'));
  const canEdit=isLocal()||!!user;
  $('editBtn').style.display=canEdit?'':'none';if(!canEdit)edit=false;
  $('editBtn').textContent=edit?T('done'):T('edit');$('editBtn').classList.toggle('on',edit);
  $('libBtn').style.display=isLocal()?'none':'';
  const needLogin=!isLocal()&&!lo&&!user;
- $('empty').style.display=L.length?'none':'';
+ $('empty').style.display=E.length?'none':'';
  $('emptyT').textContent=needLogin?T('lists'):T('emptyT');
  $('emptyP').textContent=needLogin?T('emptyL'):T('emptyP');
  $('emptyBtn').textContent=needLogin?T('login'):'+ '+T('add');
  $('emptyBtn').style.display=(needLogin||canEdit)?'':'none';
  let prevG,html='';
- for(const s of L){
+ for(const s of E){
   const g=grpOf(s);
   if(g!==prevG){if(g)html+=`<div class="sec">${esc(g)}</div>`;else if(prevG!==undefined)html+='<div class="sec">&nbsp;</div>';prevG=g}
+  if(s.sep){html+=`<div class="it ${s.sep==='salto'?'brk':'gap'}" data-id="${esc(s.id)}"><span class="hd" aria-hidden="true">⠿</span><span class="lb">${esc(T(s.sep))}</span><button class="dx" data-del="${esc(s.id)}" aria-label="${esc(T('delAll'))}">✕</button></div>`;continue}
   const v=voices.get(s.id);
-  html+=`<button class="pad t-${s.tipo}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span><b>${esc(s.nome)}</b><small><span>${ICON[s.tipo]||''} ${esc(T(s.tipo))}${s.bucle?' ↻':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(s.dur):''}</span></small></button>`;
+  html+=`<button class="it pad t-${s.tipo}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span><b>${esc(s.nome)}</b><small><span>${ICON[s.tipo]||''}${s.bucle?' ↻':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(s.dur):''}</span></small></button>`;
  }
  $('grid').innerHTML=html;
  const LG_SVG={musica:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
@@ -561,7 +614,7 @@ sheet.addEventListener('close',()=>{stopPrev();sheetWave=null;onClose&&onClose()
 
 function openLists(){
  const rows=[{id:'local',nome:T('local')},...R.lists];
- openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst">${rows.map(l=>{const n=l.id==='local'?LOC.length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
+ openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst">${rows.map(l=>{const n=l.id==='local'?LOC.filter(x=>!x.sep).length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
  ${user&&curListObj()?`<label class="l" for="rn">${esc(T('rename'))}</label><div class="drow" style="margin-top:0"><input type="text" id="rn" value="${esc(curListObj().nome)}" autocomplete="off"><button class="hb" id="rnBtn" style="flex:none">${esc(T('save'))}</button></div>`:''}
  ${user?`<label class="l" for="nl">${esc(T('newList'))}</label><div class="drow" style="margin-top:0"><input type="text" id="nl" autocomplete="off"><button class="hb pri" id="nlBtn" style="flex:none">${esc(T('create'))}</button></div>`:''}
  <div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
@@ -693,12 +746,12 @@ function startPrev(join){
 function restartPrev(){if(prev&&prev.join)startPrev(true)}
 function stopPrev(){if(!prev)return;clearTimeout(prev.to);try{prev.src.stop()}catch(e){}prev=null;drawWave()}
 function setLiveVol(s){const v=voices.get(s.id);if(v&&!v.stopping)v.vg.gain.setTargetAtTime(s.vol,ctx.currentTime,0.05);if(prev)prev.vg.gain.value=s.vol}
-function move(s,dir){const L=listSounds(),i=L.indexOf(s),j=i+dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];applyOrder(L)}
+function move(s,dir){const L=listAll(),i=L.indexOf(s),j=i+dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];applyOrder(L)}
 
 // --- arrastrar bloques ---
 let drag=null,noClick=false;
 $('grid').addEventListener('pointerdown',e=>{
- const h=e.target.closest('.hd');if(!edit||!h)return;const pad=h.closest('.pad');e.preventDefault();
+ const h=e.target.closest('.hd');if(!edit||!h)return;const pad=h.closest('.it');e.preventDefault();
  drag={pad,id:pad.dataset.id,x0:e.clientX,y0:e.clientY,sy:scrollY,tgt:null,after:false};pad.classList.add('dragging');
  try{h.setPointerCapture(e.pointerId)}catch(x){}
 });
@@ -707,13 +760,13 @@ addEventListener('pointermove',e=>{
  if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-150)scrollBy(0,12);
  drag.pad.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0+scrollY-drag.sy}px)`;
  document.querySelectorAll('.over-a,.over-b').forEach(x=>x.classList.remove('over-a','over-b'));
- const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('.pad');
+ const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('.it');
  if(t&&t!==drag.pad){const r=t.getBoundingClientRect();drag.after=e.clientX>r.left+r.width/2;drag.tgt=t.dataset.id;t.classList.add(drag.after?'over-a':'over-b')}else drag.tgt=null;
 },{passive:false});
 function endDrag(){
  if(!drag)return;const d=drag;drag=null;noClick=true;setTimeout(()=>noClick=false,80);
  if(!d.tgt){render();return}
- const L=listSounds(),m=L.find(s=>s.id===d.id),t=L.find(s=>s.id===d.tgt);if(!m||!t){render();return}
+ const L=listAll(),m=L.find(s=>s.id===d.id),t=L.find(s=>s.id===d.tgt);if(!m||!t){render();return}
  const arr=L.filter(s=>s!==m);arr.splice(arr.indexOf(t)+(d.after?1:0),0,m);
  itemOf(m).grupo=itemOf(t).grupo||null;applyOrder(arr);
 }
@@ -739,14 +792,15 @@ async function normalizeAll(){
 }
 
 // ---------- eventos ----------
-$('grid').onclick=e=>{if(noClick)return;const b=e.target.closest('.pad');if(!b)return;const s=listSounds().find(x=>x.id===b.dataset.id);s&&tap(s)};
+$('grid').onclick=e=>{if(noClick)return;const dx=e.target.closest('[data-del]');if(dx){const x=listAll().find(y=>y.id===dx.dataset.del);if(x){dropSep(x);applyOrder(listAll())}return}const b=e.target.closest('.pad');if(!b)return;const s=listSounds().find(x=>x.id===b.dataset.id);s&&tap(s)};
 $('strips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const v=voices.get(b.closest('.strip').dataset.id);if(!v)return;b.dataset.a==='rs'?resolveV(v):stopV(v,v.s.tipo==='efecto'?0.2:Math.min(1.5,fadeS))};
 $('strips').oninput=e=>{const ly=e.target.dataset.ly;if(!ly)return;layerVol[ly]=+e.target.value;ls.set('sdx-lv-'+ly,layerVol[ly]);if(LG[ly])LG[ly].gain.setTargetAtTime(layerVol[ly],ctx.currentTime,0.03)};
 $('listBtn').onclick=openLists;$('cfgBtn').onclick=openCfg;
 $('editBtn').onclick=()=>{edit=!edit;render()};
 $('addBtn').onclick=()=>$('file').click();
 $('emptyBtn').onclick=()=>{if(!isLocal()&&!user)openCfg();else $('file').click()};
-$('libBtn').onclick=openLib;$('normBtn').onclick=normalizeAll;
+$('libBtn').onclick=openLib;$('gapBtn').onclick=()=>addSep('oco');$('brkBtn').onclick=()=>addSep('salto');
+$('sortBtn').onclick=e=>{if(!sortArm){sortArm=1;e.target.textContent=T('sure');setTimeout(()=>{sortArm=0;e.target.textContent=T('sortType')},3000);return}sortArm=0;e.target.textContent=T('sortType');sortByType()};$('normBtn').onclick=normalizeAll;
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
 $('vol').oninput=e=>{if(master)master.gain.value=+e.target.value};
 $('fadeBtn').onclick=()=>{if(!ctx)return;voices.forEach(v=>{if(!v.stopping)stopV(v,fadeS)})};
@@ -792,7 +846,7 @@ document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running')ctx.r
 applyLang();drawSec();
 (async()=>{
  await DB.open();
- const m=await DB.get('meta','remote');if(m&&m.lists)R=m;
+ const m=await DB.get('meta','remote');if(m&&m.lists)R=m;R.seps=R.seps||[];
  LOC=((await DB.all('loc'))||[]).map(x=>Object.assign(x,{local:true}));
  if(!isLocal()&&!curListObj()&&R.lists.length){cur=R.lists[0].id}
  await loadUrls();render();baseStatus();
