@@ -1,5 +1,5 @@
 // Son do xou: garda a app no móbil para que abra sen internet
-const CACHE = 'sondoxou-v4';
+const CACHE = 'sondoxou-v5';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
