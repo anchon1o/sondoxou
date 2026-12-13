@@ -140,6 +140,7 @@ main{padding:10px 10px 150px}
 <main id="main">
   <div id="editBar">
     <button class="hb pri" id="addBtn">+ <span data-i="add">Engadir sons</span></button>
+    <button class="hb" id="dirBtn" data-i="addDir" hidden>+ Cartafol</button>
     <button class="hb" id="libBtn" data-i="lib">Da biblioteca</button>
     <button class="hb" id="normBtn" data-i="norm">Igualar volumes</button>
     <button class="hb" id="gapBtn" data-i="addOco">+ Oco</button>
@@ -151,6 +152,7 @@ main{padding:10px 10px 150px}
   <div class="grid" id="grid"></div>
   <div class="legend" id="legend"></div>
   <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus" multiple hidden>
+  <input type="file" id="dir" webkitdirectory multiple hidden>
 </main>
 
 <style>
@@ -204,6 +206,13 @@ dialog input[type=text],dialog input[type=password]{width:100%;height:46px;borde
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
 .chk input{width:22px;height:22px}
 </style>
+<style>
+#drop{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:color-mix(in srgb,var(--mu) 88%,transparent);color:#fff;text-align:center;padding:24px}
+#drop.on{display:grid}
+#drop div{border:4px dashed #fff;border-radius:24px;padding:40px 28px;font:700 34px/1.1 "Barlow Condensed",sans-serif;max-width:520px}
+#drop small{display:block;margin-top:10px;font:600 16px/1.3 Barlow,sans-serif}
+</style>
+<div id="drop" aria-hidden="true"><div><span id="dropT">Solta aquí os sons</span><small id="dropS"></small></div></div>
 <dialog id="sheet"><div id="sheetBody"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
@@ -267,10 +276,10 @@ eu:{edit:'Editatu',done:'Eginda',add:'Gehitu soinuak',lib:'Liburutegitik',norm:'
  needNet:'Internet eta saioa hasita behar dira',space:'Lekua: doako planak 1 GB du zure aplikazio guztientzat; 3 minutuko MP3 batek 5 MB inguru hartzen ditu.'}
 };
 const TX2={
- gl:{oco:'Oco',salto:'Salto de liña',addOco:'+ Oco',addSalto:'+ Salto de liña',sortType:'Ordenar por tipo',section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.',fadeT:'Segundos de fundido',fadeHint:'Tamén podes arrastrar o botón dos segundos cara arriba ou cara abaixo.'},
- es:{oco:'Hueco',salto:'Salto de línea',addOco:'+ Hueco',addSalto:'+ Salto de línea',sortType:'Ordenar por tipo',section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.',fadeT:'Segundos de fundido',fadeHint:'También puedes arrastrar el botón de los segundos hacia arriba o hacia abajo.'},
- ca:{oco:'Buit',salto:'Salt de línia',addOco:'+ Buit',addSalto:'+ Salt de línia',sortType:'Ordenar per tipus',section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.',fadeT:'Segons de fos',fadeHint:'També pots arrossegar el botó dels segons cap amunt o cap avall.'},
- eu:{oco:'Hutsunea',salto:'Lerro-jauzia',addOco:'+ Hutsunea',addSalto:'+ Lerro-jauzia',sortType:'Motaren arabera ordenatu',section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.',fadeT:'Itzaltzeko segundoak',fadeHint:'Segundoen botoia gora edo behera ere arrasta dezakezu.'}
+ gl:{dropHere:'Solta aquí os sons',addDir:'+ Cartafol',noAudio:'Non atopei ficheiros de audio',oco:'Oco',salto:'Salto de liña',addOco:'+ Oco',addSalto:'+ Salto de liña',sortType:'Ordenar por tipo',section:'Sección',secHint:'Os bloques coa mesma sección aparecen xuntos baixo o seu título.',color:'Cor',typeColor:'Do tipo',rename:'Nome da lista',save:'Gardar',dragHint:'Arrastra ⠿ para mover os bloques. Toca un bloque para editalo.',fadeT:'Segundos de fundido',fadeHint:'Tamén podes arrastrar o botón dos segundos cara arriba ou cara abaixo.'},
+ es:{dropHere:'Suelta aquí los sonidos',addDir:'+ Carpeta',noAudio:'No encontré archivos de audio',oco:'Hueco',salto:'Salto de línea',addOco:'+ Hueco',addSalto:'+ Salto de línea',sortType:'Ordenar por tipo',section:'Sección',secHint:'Los bloques con la misma sección aparecen juntos bajo su título.',color:'Color',typeColor:'Del tipo',rename:'Nombre de la lista',save:'Guardar',dragHint:'Arrastra ⠿ para mover los bloques. Toca un bloque para editarlo.',fadeT:'Segundos de fundido',fadeHint:'También puedes arrastrar el botón de los segundos hacia arriba o hacia abajo.'},
+ ca:{dropHere:'Deixa anar aquí els sons',addDir:'+ Carpeta',noAudio:'No he trobat fitxers d\'àudio',oco:'Buit',salto:'Salt de línia',addOco:'+ Buit',addSalto:'+ Salt de línia',sortType:'Ordenar per tipus',section:'Secció',secHint:'Els blocs amb la mateixa secció apareixen junts sota el seu títol.',color:'Color',typeColor:'Del tipus',rename:'Nom de la llista',save:'Desar',dragHint:'Arrossega ⠿ per moure els blocs. Toca un bloc per editar-lo.',fadeT:'Segons de fos',fadeHint:'També pots arrossegar el botó dels segons cap amunt o cap avall.'},
+ eu:{dropHere:'Askatu soinuak hemen',addDir:'+ Karpeta',noAudio:'Ez dut audio fitxategirik aurkitu',oco:'Hutsunea',salto:'Lerro-jauzia',addOco:'+ Hutsunea',addSalto:'+ Lerro-jauzia',sortType:'Motaren arabera ordenatu',section:'Atala',secHint:'Atal bereko blokeak bere izenburuaren azpian elkarrekin agertzen dira.',color:'Kolorea',typeColor:'Motarena',rename:'Zerrendaren izena',save:'Gorde',dragHint:'Arrastatu ⠿ blokeak mugitzeko. Sakatu bloke bat editatzeko.',fadeT:'Itzaltzeko segundoak',fadeHint:'Segundoen botoia gora edo behera ere arrasta dezakezu.'}
 };for(const k in TX2)Object.assign(TX[k],TX2[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
@@ -817,6 +826,32 @@ $('emptyBtn').onclick=()=>{if(!isLocal()&&!user)openCfg();else $('file').click()
 $('libBtn').onclick=openLib;$('gapBtn').onclick=()=>addSep('oco');$('brkBtn').onclick=()=>addSep('salto');
 $('sortBtn').onclick=e=>{if(!sortArm){sortArm=1;e.target.textContent=T('sure');setTimeout(()=>{sortArm=0;e.target.textContent=T('sortType')},3000);return}sortArm=0;e.target.textContent=T('sortType');sortByType()};$('normBtn').onclick=normalizeAll;
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
+// --- cartafoles e arrastrar ficheiros á páxina ---
+if('webkitdirectory' in $('dir')&&!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))$('dirBtn').hidden=false;
+$('dirBtn').onclick=()=>$('dir').click();
+$('dir').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
+const readAll=r=>new Promise(res=>{const out=[];const step=()=>r.readEntries(b=>{if(!b.length)return res(out);out.push(...b);step()},()=>res(out));step()});
+async function walk(entry,out){
+ if(!entry)return;
+ if(entry.isFile){await new Promise(res=>entry.file(f=>{out.push(f);res()},res))}
+ else if(entry.isDirectory){for(const c of await readAll(entry.createReader()))await walk(c,out)}
+}
+let dragDepth=0;
+const isFileDrag=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!isFileDrag(e))return;e.preventDefault();dragDepth++;
+ $('dropT').textContent=T('dropHere');$('dropS').textContent=isLocal()?T('local'):(curListObj()?.nome||'')+(user?'':' · '+T('needNet'));$('drop').classList.add('on')});
+addEventListener('dragleave',e=>{if(!isFileDrag(e))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('drop').classList.remove('on')});
+addEventListener('dragover',e=>{if(isFileDrag(e))e.preventDefault()});
+addEventListener('drop',async e=>{
+ if(!isFileDrag(e))return;e.preventDefault();dragDepth=0;$('drop').classList.remove('on');
+ const items=[...(e.dataTransfer.items||[])],files=[];
+ const entries=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ if(entries.length){for(const en of entries)await walk(en,files)}else files.push(...e.dataTransfer.files);
+ if(!files.length)return;
+ const n=files.filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg|flac|opus)$/i.test(f.name)).length;
+ if(!n){status(T('noAudio'),true);return}
+ addFiles(files);
+});
 $('vol').oninput=e=>{if(master)master.gain.value=+e.target.value};
 $('fadeBtn').onclick=()=>{if(!ctx)return;voices.forEach(v=>{if(!v.stopping)stopV(v,fadeS)})};
 $('stopBtn').onclick=()=>{if(!ctx)return;voices.forEach(v=>stopV(v,0.1))};
