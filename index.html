@@ -412,6 +412,28 @@ const TX5={
   ctrlOnly:'Gailu hau agintea baino ez da: ez deskargatu audioak',rcErr:'Ezin izan da agintea konektatu',rcPlayOn:'Gailu honek «{c}» gisa ematen du soinua. Kontu bereko beste batetik, sakatu «Konektatu».',
   rcWaiting:'{c} · aginteaaren zain',rcLinked:'{c} · agintea konektatuta',rcCtrlOn:'{c} kontrolatzen',rcNoResp:'{c} ez du erantzuten',rcConnecting:'Soinua ematen duen gailua bilatzen…'}
 };for(const k in TX5)Object.assign(TX[k],TX5[k]);
+const TX6={
+ gl:{salaCreate:'Crear sala',salaCreateHint:'Faino no móbil que vai mandar (coa conta). Sairá un código para a pantalla que soa; ela non necesita a conta.',
+  salaShow:'Na pantalla que vai soar, abre son-do-xou.vercel.app → ⚙ → «Entrar nunha sala» e escribe este código. Vale unha soa vez e durante 15 minutos.',
+  salaEnter:'Entrar nunha sala',salaEnterHint:'Para a pantalla que soa (ordenador ou tablet conectado ao son). Non fai falta a conta: escribe o código que aparece no móbil que manda.',
+  salaJoin:'Entrar',salaLoading:'Entrando na sala e descargando os sons…',salaBad:'Código incorrecto ou caducado',salaLeave:'Saír da sala',salaClose:'Pechar a sala',salaNew:'Crear outra sala',
+  rcWaiting:'Sala {c} · esperando o mando',rcLinked:'Sala {c} · mando conectado',rcCtrlOn:'Mandando á sala {c}',rcNoResp:'Sala {c} · sen pantalla conectada',rcConnecting:'Conectando…'},
+ es:{salaCreate:'Crear sala',salaCreateHint:'Hazlo en el móvil que va a mandar (con la cuenta). Saldrá un código para la pantalla que suena; ella no necesita la cuenta.',
+  salaShow:'En la pantalla que va a sonar, abre son-do-xou.vercel.app → ⚙ → «Entrar en una sala» y escribe este código. Vale una sola vez y durante 15 minutos.',
+  salaEnter:'Entrar en una sala',salaEnterHint:'Para la pantalla que suena (ordenador o tablet conectado al sonido). No hace falta la cuenta: escribe el código que aparece en el móvil que manda.',
+  salaJoin:'Entrar',salaLoading:'Entrando en la sala y descargando los sonidos…',salaBad:'Código incorrecto o caducado',salaLeave:'Salir de la sala',salaClose:'Cerrar la sala',salaNew:'Crear otra sala',
+  rcWaiting:'Sala {c} · esperando el mando',rcLinked:'Sala {c} · mando conectado',rcCtrlOn:'Mandando a la sala {c}',rcNoResp:'Sala {c} · sin pantalla conectada',rcConnecting:'Conectando…'},
+ ca:{salaCreate:'Crear sala',salaCreateHint:'Fes-ho al mòbil que manarà (amb el compte). Sortirà un codi per a la pantalla que sona; ella no necessita el compte.',
+  salaShow:'A la pantalla que sonarà, obre son-do-xou.vercel.app → ⚙ → «Entrar en una sala» i escriu aquest codi. Val una sola vegada i durant 15 minuts.',
+  salaEnter:'Entrar en una sala',salaEnterHint:'Per a la pantalla que sona (ordinador o tauleta connectat al so). No cal el compte: escriu el codi que apareix al mòbil que mana.',
+  salaJoin:'Entrar',salaLoading:'Entrant a la sala i baixant els sons…',salaBad:'Codi incorrecte o caducat',salaLeave:'Sortir de la sala',salaClose:'Tancar la sala',salaNew:'Crear una altra sala',
+  rcWaiting:'Sala {c} · esperant el comandament',rcLinked:'Sala {c} · comandament connectat',rcCtrlOn:'Controlant la sala {c}',rcNoResp:'Sala {c} · sense pantalla connectada',rcConnecting:'Connectant…'},
+ eu:{salaCreate:'Sortu gela',salaCreateHint:'Egin aginduko duen mugikorrean (kontuarekin). Soinua ematen duen pantailarako kode bat aterako da; honek ez du konturik behar.',
+  salaShow:'Soinua emango duen pantailan, ireki son-do-xou.vercel.app → ⚙ → «Sartu gela batean» eta idatzi kode hau. Behin bakarrik eta 15 minutuz balio du.',
+  salaEnter:'Sartu gela batean',salaEnterHint:'Soinua ematen duen pantailarako (soinuari konektatutako ordenagailua edo tableta). Ez da konturik behar: idatzi agintzen duen mugikorrean agertzen den kodea.',
+  salaJoin:'Sartu',salaLoading:'Gelan sartzen eta soinuak deskargatzen…',salaBad:'Kode okerra edo iraungia',salaLeave:'Irten gelatik',salaClose:'Itxi gela',salaNew:'Sortu beste gela bat',
+  rcWaiting:'{c} gela · aginteaaren zain',rcLinked:'{c} gela · agintea konektatuta',rcCtrlOn:'{c} gela kontrolatzen',rcNoResp:'{c} gela · pantailarik gabe',rcConnecting:'Konektatzen…'}
+};for(const k in TX6)Object.assign(TX[k],TX6[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -651,10 +673,10 @@ async function startSyncChan(){
  if(!sb||!user||syncCh)return;
  const k=await mandoKey();if(!k||syncCh)return;
  syncCh=await privChan('sdx-cambios-'+k);
- syncCh.on('broadcast',{event:'changed'},()=>{clearTimeout(resyncT);resyncT=setTimeout(async()=>{await sync();status(T('autoSync'))},1200)});
+ syncCh.on('broadcast',{event:'changed'},()=>{clearTimeout(resyncT);resyncT=setTimeout(async()=>{await sync();status(T('autoSync'));if(RC&&RC.role==='ctrl')rcSend('refresh',{})},1200)});
  syncCh.subscribe();
 }
-function changed(){clearTimeout(chgT);chgT=setTimeout(()=>{try{syncCh&&syncCh.send({type:'broadcast',event:'changed',payload:{}})}catch(e){}},700)}
+function changed(){clearTimeout(chgT);chgT=setTimeout(()=>{try{syncCh&&syncCh.send({type:'broadcast',event:'changed',payload:{}})}catch(e){}if(RC&&RC.role==='ctrl')rcSend('refresh',{})},700)}
 async function login(u,p){
  if(!sb){status(T('needNet'),true);return false}
  const email=u.includes('@')?u.trim():u.trim().toLowerCase()+DOM;
@@ -824,10 +846,13 @@ function applyLang(){
 }
 
 
-// ---------- mando a distancia (Supabase Realtime, canle privada só para a conta) ----------
-// O dispositivo que soa ("player") publica o seu estado; o mando ("ctrl") debúxao e envía ordes.
-// Os dous necesitan a conta: a canle é privada (regras en realtime.messages) e o seu nome leva unha clave secreta.
+// ---------- mando a distancia por salas (como na Escaleta) ----------
+// O móbil coa conta crea unha sala: código de 6 letras (unha vez, 15 min) + segredo longo.
+// A pantalla que soa entra co código sen conta: a función sdx-sala dálle os datos e ligazóns temporais para descargar os sons.
+// Despois falan por unha canle de Realtime co segredo no nome (imposible de adiviñar).
 const DEV=(()=>{let d=ls.get('sdx-dev','');if(!d){d=uid();ls.set('sdx-dev',d)}return d})();
+const RCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rnd=(n,al)=>{const a=crypto.getRandomValues(new Uint8Array(n));return Array.from(a,x=>al?al[x%al.length]:x.toString(16).padStart(2,'0')).join('')};
 let mkey=ls.get('sdx-mkey','');
 async function mandoKey(){
  if(!sb||!user)return'';
@@ -836,58 +861,77 @@ async function mandoKey(){
 }
 async function privChan(name){
  try{const{data}=await sb.auth.getSession();if(data.session&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(data.session.access_token)}catch(e){}
- return sb.channel(name,{config:{private:true,broadcast:{self:false},presence:{key:DEV}}});
+ return sb.channel(name,{config:{private:true,broadcast:{self:false}}});
 }
-function rcSend(ev,payload){if(!RC||!RC.ch)return;payload=Object.assign({},payload,RC.role==='ctrl'?{to:RC.target}:{dev:DEV});try{RC.ch.send({type:'broadcast',event:ev,payload})}catch(e){}}
+const salaChan=sec=>sb.channel('sdx-sala-'+sec,{config:{broadcast:{self:false}}});
+function rcSend(ev,payload){if(!RC||!RC.ch)return;payload=Object.assign({},payload,{dev:DEV});try{RC.ch.send({type:'broadcast',event:ev,payload})}catch(e){}}
 function stopRC(){if(RC&&RC.ch){try{sb.removeChannel(RC.ch)}catch(e){}}clearInterval(RC&&RC.iv);RC=null;ctrlE=[];document.body.classList.remove('remote');voices.forEach(v=>{if(v.virt)voices.delete(v.s.id)})}
-async function startPlayer(name){
- if(!sb||!user)return status(T('rcNeedLogin'),true);
- const k=await mandoKey();if(!k)return status(T('rcNeedNet'),true);
+// --- pantalla que soa ---
+async function callSala(body){
+ const r=await fetch(SB_URL+'/functions/v1/sdx-sala',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+}
+async function applyPackage(pk){
+ if(!user){
+  const keep=new Map(R.sons.map(x=>[x.id,x]));
+  R={lists:pk.data.lists||[],sons:(pk.data.sons||[]).map(r=>Object.assign(keep.get(r.id)||{},fromRow(r))),items:pk.data.items||[],
+   seps:(pk.data.seps||[]).map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo}))};
+  await saveMeta();
+  const have=new Set((await DB.keys('blob'))||[]),need=Object.keys(pk.urls||{}).filter(k=>!have.has(k));let k=0;
+  for(const path of need){k++;status(T('dl',{a:k,b:need.length}),false,true);
+   try{const r=await fetch(pk.urls[path]);if(r.ok){const b=await r.blob();await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b))}}catch(e){}}
+  await loadUrls();
+ }else await sync();
+ if(pk.lista_id&&R.lists.some(l=>l.id===pk.lista_id)){cur=pk.lista_id;ls.set('sdx-list',cur)}
+ bufs.clear();render();baseStatus();predecode();
+}
+async function enterSala(code){
+ if(!sb)return status(T('rcNeedNet'),true);
+ status(T('salaLoading'),false,true);
+ let pk;try{pk=await callSala({code:code.trim().toUpperCase()})}catch(e){status(T('salaBad'),true);return false}
+ ls.set('sdx-sala',JSON.stringify({secret:pk.secret,code:pk.code}));ls.set('sdx-rctrl','');
+ await applyPackage(pk);startPlayer(pk.secret,pk.code);status(T('synced'));return true;
+}
+async function salaRefresh(){
+ const sa=JSON.parse(ls.get('sdx-sala','null')||'null');if(!sa||!navigator.onLine)return;
+ try{const pk=await callSala({secret:sa.secret});const keepCur=cur;await applyPackage(Object.assign(pk,{lista_id:keepCur}));status(T('autoSync'))}catch(e){}
+}
+function startPlayer(secret,code){
+ if(!sb)return;
  stopRC();ac();
- name=String(name||'Sala').trim().slice(0,30)||'Sala';
- const ch=await privChan('sdx-mando-'+k);
- RC={role:'player',name,ch,peer:0,thumbs:new Map()};ls.set('sdx-rplay',name);ls.set('sdx-rctrl','');
- const mine=p=>p&&(!p.to||p.to===DEV);
- ch.on('broadcast',{event:'cmd'},({payload})=>{if(!mine(payload))return;const was=Date.now()-RC.peer<12000;RC.peer=Date.now();if(!was)drawRC();doCmd(payload)});
- ch.on('broadcast',{event:'hello'},({payload})=>{if(!mine(payload))return;const was=Date.now()-RC.peer<12000;RC.peer=Date.now();RC.sent=0;if(!was){drawRC();sendThumbs()}sendState(true)});
- ch.subscribe(async st=>{if(!RC||RC.ch!==ch)return;RC.st=st;drawRC();
-  if(st==='SUBSCRIBED'){try{await ch.track({role:'player',name,dev:DEV})}catch(e){}sendState(true)}
-  else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status(T('rcErr'),true)});
+ const ch=salaChan(secret);RC={role:'player',code,ch,peer:0,thumbs:new Map()};
+ ch.on('broadcast',{event:'cmd'},({payload})=>{const was=Date.now()-RC.peer<12000;RC.peer=Date.now();if(!was)drawRC();doCmd(payload||{})});
+ ch.on('broadcast',{event:'hello'},()=>{const was=Date.now()-RC.peer<12000;RC.peer=Date.now();RC.sent=0;if(!was){drawRC();sendThumbs()}sendState(true)});
+ ch.on('broadcast',{event:'refresh'},()=>{clearTimeout(RC.rt);RC.rt=setTimeout(()=>{user?sync():salaRefresh()},1200)});
+ ch.subscribe(st=>{if(!RC||RC.ch!==ch)return;RC.st=st;drawRC();if(st==='SUBSCRIBED')sendState(true)});
  RC.iv=setInterval(drawRC,3000);drawRC();
 }
-async function startCtrl(){
- if(!sb||!user)return status(T('rcNeedLogin'),true);
- const k=await mandoKey();if(!k)return status(T('rcNeedNet'),true);
- stopRC();
- const ch=await privChan('sdx-mando-'+k);
- RC={role:'ctrl',ch,state:null,last:0,thumbs:new Map(),target:ls.get('sdx-rtarget',''),players:[]};ls.set('sdx-rctrl','1');ls.set('sdx-rplay','');
- ch.on('presence',{event:'sync'},()=>{
-  const m=new Map();Object.values(ch.presenceState()).flat().forEach(x=>{if(x&&x.role==='player'&&x.dev!==DEV)m.set(x.dev,x)});
-  RC.players=[...m.values()];
-  if(!RC.players.some(p=>p.dev===RC.target)){if(RC.players.length===1)setTarget(RC.players[0].dev);else if(RC.players.length>1&&!sheet.open)openPick()}
-  drawRC()});
- ch.on('broadcast',{event:'state'},({payload})=>{if(!payload||payload.dev!==RC.target)return;RC.last=Date.now();applyState(payload)});
- ch.on('broadcast',{event:'thumb'},({payload})=>{if(payload&&payload.dev===RC.target&&payload.id){RC.thumbs.set(payload.id,payload.d);render()}});
- ch.subscribe(st=>{if(!RC||RC.ch!==ch)return;RC.st=st;if(st==='SUBSCRIBED'&&RC.target)rcSend('hello',{});else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status(T('rcErr'),true);drawRC()});
- RC.iv=setInterval(()=>{if(RC.target)rcSend('hello',{});drawRC()},4000);
- render();
+// --- móbil que manda (coa conta) ---
+async function createSala(){
+ if(!sb||!user||!navigator.onLine)return status(T('rcNeedLogin'),true);
+ const secret=rnd(16);let code='',ok=false;
+ for(let i=0;i<4&&!ok;i++){code=rnd(6,RCA);const r=await sb.from('sdx_salas').insert({code,secret,lista_id:isLocal()?null:cur});ok=!r.error;if(r.error&&!/duplicate|unique/i.test(r.error.message))return status(T('err')+r.error.message,true)}
+ if(!ok)return status(T('err')+'código',true);
+ ls.set('sdx-rctrl',JSON.stringify({secret,code}));ls.set('sdx-sala','');
+ startCtrl(secret,code);return code;
 }
-function setTarget(dev){RC.target=dev;ls.set('sdx-rtarget',dev);RC.state=null;ctrlE=[];voices.clear();RC.thumbs.clear();rcSend('hello',{});render()}
-const targetName=()=>RC&&(RC.players.find(p=>p.dev===RC.target)||{}).name||'';
-function openPick(){
- if(!RC||RC.role!=='ctrl')return;
- openSheet(`<h3>${esc(T('rcPickT'))}</h3>${RC.players.length?`<div class="lst">${RC.players.map(p=>`<button class="${p.dev===RC.target?'sel':''}" data-d="${esc(p.dev)}"><span>${esc(p.name)}</span></button>`).join('')}</div>`:`<p class="hint">${esc(T('rcNone'))}</p>`}
-  <div class="drow"><button class="hb" id="rcLeave">${esc(T('rcExit'))}</button><button class="hb pri" data-x>${esc(T('close'))}</button></div>`,()=>{
-  const l=body.querySelector('.lst');if(l)l.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;setTarget(b.dataset.d);closeSheet()};
-  $('rcLeave').onclick=()=>{stopRC();ls.set('sdx-rctrl','');closeSheet();render();drawRC()};
- });
+function startCtrl(secret,code){
+ if(!sb)return;
+ stopRC();
+ const ch=salaChan(secret);RC={role:'ctrl',code,ch,state:null,last:0,thumbs:new Map()};
+ ch.on('broadcast',{event:'state'},({payload})=>{if(!payload)return;RC.last=Date.now();applyState(payload)});
+ ch.on('broadcast',{event:'thumb'},({payload})=>{if(payload&&payload.id){RC.thumbs.set(payload.id,payload.d);render()}});
+ ch.subscribe(st=>{if(!RC||RC.ch!==ch)return;RC.st=st;if(st==='SUBSCRIBED')rcSend('hello',{});drawRC()});
+ RC.iv=setInterval(()=>{rcSend('hello',{});drawRC()},4000);
+ render();
 }
 function resumeRC(){
  if(RC)return;
- if(ls.get('sdx-rctrl','')){startCtrl();return}
- let n=ls.get('sdx-rplay','');if(/^[A-Z0-9]{4}$/.test(n))n=ls.get('sdx-rname','Sala');
- if(n)startPlayer(n);
+ const c=JSON.parse(ls.get('sdx-rctrl','null')||'null'),sa=JSON.parse(ls.get('sdx-sala','null')||'null');
+ if(c&&c.secret){startCtrl(c.secret,c.code);return}
+ if(sa&&sa.secret){startPlayer(sa.secret,sa.code);salaRefresh()}
 }
+function leaveRC(){stopRC();ls.set('sdx-rctrl','');ls.set('sdx-sala','');render();drawRC()}
 let stT=0,sstTimer=null;
 function sendState(force){
  if(!RC||RC.role!=='player'||RC.st!=='SUBSCRIBED')return;
@@ -939,11 +983,8 @@ function drawRC(){
  const bar=$('rcbar');if(!bar)return;
  if(!RC){bar.className='';return}
  let ok=false,bad=false,txt,btn;
- if(RC.role==='player'){ok=Date.now()-RC.peer<12000;txt=T(ok?'rcLinked':'rcWaiting',{c:RC.name});if(!ctx||ctx.state!=='running')txt+=' · '+T('tapToStart');btn=RC.name}
- else{const n=targetName();
-  if(!RC.players.length){txt=RC.st==='SUBSCRIBED'?T('rcNone'):T('rcConnecting');bad=RC.st==='SUBSCRIBED'}
-  else{ok=!!RC.state&&Date.now()-RC.last<9000;txt=RC.state?T(ok?'rcCtrlOn':'rcNoResp',{c:n}):T('rcConnecting');bad=!!RC.state&&!ok}
-  btn=RC.players.length>1?T('rcPick'):T('rcExit')}
+ if(RC.role==='player'){ok=Date.now()-RC.peer<12000;txt=T(ok?'rcLinked':'rcWaiting',{c:RC.code});if(!ctx||ctx.state!=='running')txt+=' · '+T('tapToStart');btn='⚙'}
+ else{ok=!!RC.state&&Date.now()-RC.last<9000;txt=RC.st!=='SUBSCRIBED'?T('rcConnecting'):T(ok?'rcCtrlOn':'rcNoResp',{c:RC.code});bad=RC.st==='SUBSCRIBED'&&!ok;btn='⚙'}
  bar.className='on '+(ok?'ok':bad?'bad':'');
  $('rcTxt').textContent=txt;$('rcBtn').textContent=btn;
 }
@@ -1048,12 +1089,12 @@ let theme=ls.get('sdx-theme','auto'),bstyle=ls.get('sdx-bstyle','out');
 function applyLook(){if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme==='light'?'light':'dark';document.body.classList.toggle('cheo',bstyle==='fill')}
 function openCfg(){
  const seg=(id,opts,val)=>`<div class="seg2${opts.length===2?' two':''}" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${k===val?'sel':''}">${esc(T(l))}</button>`).join('')}</div>`;
- const rcHtml=!user?`<p class="hint">${esc(T('rcNeedLogin'))}</p>`
-  :RC&&RC.role==='player'?`<p class="hint">${esc(T('rcPlayOn',{c:RC.name}))}</p><div class="drow"><button class="hb" id="rcOff">${esc(T('rcOff'))}</button></div>`
-  :RC&&RC.role==='ctrl'?`<div class="drow">${RC.players.length>1?`<button class="hb" id="rcPk">${esc(T('rcPick'))}</button>`:''}<button class="hb" id="rcOff">${esc(T('rcExit'))}</button></div>`
-  :`<label class="l" for="rcName">${esc(T('rcPlay'))}</label><p class="hint">${esc(T('rcPlayHint'))}</p>
-   <div class="rcin"><input type="text" id="rcName" value="${esc(ls.get('sdx-rname','Sala'))}" aria-label="${esc(T('rcName'))}" style="text-transform:none;letter-spacing:0;text-align:left"><button class="hb pri" id="rcOn" style="flex:none">${esc(T('rcOn'))}</button></div>
-   <label class="l">${esc(T('rcCtrl'))}</label><p class="hint">${esc(T('rcCtrlHint'))}</p><div class="drow"><button class="hb pri" id="rcGo">${esc(T('rcConnect'))}</button></div>`;
+ const big=c=>`<div class="rccode">${esc(c)}</div>`;
+ const rcHtml=RC&&RC.role==='player'?`<p class="hint">${esc(T('rcWaiting',{c:RC.code}))}</p><div class="drow"><button class="hb" id="rcOff">${esc(T('salaLeave'))}</button></div>`
+  :RC&&RC.role==='ctrl'?`${big(RC.code)}<p class="hint">${esc(T('salaShow'))}</p><div class="drow"><button class="hb" id="rcNew">${esc(T('salaNew'))}</button><button class="hb" id="rcOff">${esc(T('salaClose'))}</button></div>`
+  :`${user?`<label class="l">${esc(T('salaCreate'))}</label><p class="hint">${esc(T('salaCreateHint'))}</p><div class="drow"><button class="hb pri" id="rcNew">${esc(T('salaCreate'))}</button></div>`:''}
+   <label class="l" for="rcc">${esc(T('salaEnter'))}</label><p class="hint">${esc(T('salaEnterHint'))}</p>
+   <div class="rcin"><input type="text" id="rcc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="hb pri" id="rcGo" style="flex:none">${esc(T('salaJoin'))}</button></div>`;
  const coHtml=user?`<label class="tog"><input type="checkbox" id="ctrlOnly"${ls.get('sdx-ctrlonly','')==='1'?' checked':''}> ${esc(T('ctrlOnly'))}</label>`:'';
  openSheet(`<h3>${esc(T('settings'))}</h3>
   <label class="l">${esc(T('theme'))}</label>${seg('thSeg',[['auto','thAuto'],['light','thLight'],['dark','thDark']],theme)}
@@ -1072,14 +1113,13 @@ function openCfg(){
   const of=$('outFind');if(of){of.onclick=()=>drawOuts(true);if(mainOut||cueOut)drawOuts(false)}
   $('thSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;theme=b.dataset.v;ls.set('sdx-theme',theme);applyLook();openCfg()};
   $('stSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;bstyle=b.dataset.v;ls.set('sdx-bstyle',bstyle);applyLook();openCfg()};
-  const on=$('rcOn');if(on)on.onclick=async()=>{const n=$('rcName').value.trim()||'Sala';ls.set('sdx-rname',n);await startPlayer(n);openCfg()};
-  const pk=$('rcPk');if(pk)pk.onclick=openPick;
+  const nw=$('rcNew');if(nw)nw.onclick=async()=>{const c=await createSala();if(c)openCfg()};
   const co=$('ctrlOnly');if(co)co.onchange=e=>{ls.set('sdx-ctrlonly',e.target.checked?'1':'')};
-  const off=$('rcOff');if(off)off.onclick=()=>{stopRC();ls.set('sdx-rplay','');ls.set('sdx-rctrl','');closeSheet();render();drawRC()};
-  const go=$('rcGo');if(go)go.onclick=()=>{closeSheet();startCtrl()};
+  const off=$('rcOff');if(off)off.onclick=()=>{leaveRC();closeSheet()};
+  const go=$('rcGo');if(go)go.onclick=async()=>{const c=$('rcc').value.trim();if(!/^[A-Za-z0-9]{6}$/.test(c))return;go.disabled=true;const ok=await enterSala(c);go.disabled=false;if(ok)closeSheet()};
   const f=$('lf');if(f)f.onsubmit=async e=>{e.preventDefault();if(await login($('lu').value,$('lp').value)){closeSheet();render()}};
   const sy=$('syBtn');if(sy)sy.onclick=()=>{closeSheet();sync()};
-  const lo=$('loBtn');if(lo)lo.onclick=async()=>{stopRC();ls.set('sdx-rctrl','');ls.set('sdx-rplay','');if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;closeSheet();render();drawRC()};
+  const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;closeSheet();render();drawRC()};
  });
 }
 function openLib(){
@@ -1311,7 +1351,7 @@ $('strips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const 
 $('strips').oninput=e=>{const ly=e.target.dataset.ly;if(!ly)return;setLayer(ly,+e.target.value)};
 $('listBtn').onclick=openLists;$('cfgBtn').onclick=openCfg;
 const drawLock=()=>{document.body.classList.toggle('locked',locked);$('lockBtn').textContent=locked?'🔒':'🔓';$('lockBtn').classList.toggle('on',locked);if(locked)edit=false};
-$('rcBtn').onclick=()=>{if(!RC)return;if(RC.role==='ctrl'){if(RC.players.length>1)openPick();else{stopRC();ls.set('sdx-rctrl','');render();drawRC()}}else openCfg()};
+$('rcBtn').onclick=()=>{if(RC)openCfg()};
 $('lockBtn').onclick=()=>{locked=!locked;ls.set('sdx-lock',locked?'1':'0');drawLock();render();status(locked?T('locked'):'')};
 $('tags').onclick=e=>{const b=e.target.closest('[data-tag]');if(!b)return;tagF=b.dataset.tag===tagF?'':b.dataset.tag;render()};
 $('editBtn').onclick=()=>{edit=!edit;render()};
@@ -1412,7 +1452,10 @@ applyLook();drawLock();applyLang();drawSec();
  LOC=((await DB.all('loc'))||[]).map(x=>Object.assign(x,{local:true}));
  if(!isLocal()&&!curListObj()&&R.lists.length){cur=R.lists[0].id}
  await loadUrls();render();baseStatus();
- if(window.supabase)initSB();else addEventListener('load',initSB);
+ const boot=()=>{initSB();if(!sb)return;
+  const h=(location.hash.match(/^#sala-([A-Za-z0-9]{6})$/)||[])[1];
+  if(h){history.replaceState(null,'',location.pathname);enterSala(h)}else if(ls.get('sdx-sala',''))resumeRC()};
+ if(window.supabase)boot();else addEventListener('load',boot);
 })();
 requestAnimationFrame(tick);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
