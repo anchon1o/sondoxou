@@ -735,10 +735,15 @@ function refineEnd(b,a,e){
 function initSB(){
  if(sb||!window.supabase)return;
  try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sdx-auth'}})}catch(e){return}
- sb.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user){startSyncChan();resumeRC();if(navigator.onLine)sync()}}).catch(()=>{});
+ sb.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user){checkOwner(user);startSyncChan();resumeRC();if(navigator.onLine)sync()}}).catch(()=>{});
  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?.user||null;render()});
 }
 const canNet=()=>sb&&user&&navigator.onLine;
+// Cada conta ten as súas listas: se no dispositivo hai datos doutra conta, bórranse (os audios gardados quedan, pero non se ven).
+function ownerOk(u){if(!u)return true;const o=R.owner||(R.lists.length?(R.sala?'sala':'outracousa'+DOM):'');return !o||o===u.id||o===u.email}
+function resetAcc(){R={lists:[],sons:[],items:[],seps:[]};dirty.clear();saveDirty();dirtyI.clear();saveDirtyI();dirtyS.clear();delS.clear();saveDirtyS();
+ mkey='';ls.set('sdx-mkey','');if(!isLocal()){cur='local';ls.set('sdx-list',cur)}saveMeta();bufs.clear();render()}
+function checkOwner(u){if(u&&!ownerOk(u))resetAcc()}
 let syncCh=null,chgT=null,resyncT=null;
 async function startSyncChan(){
  if(!sb||!user||syncCh)return;
@@ -753,7 +758,8 @@ async function login(u,p){
  const email=u.includes('@')?u.trim():u.trim().toLowerCase()+DOM;
  const {data,error}=await sb.auth.signInWithPassword({email,password:p});
  if(error){status(T('badLogin'),true);return false}
- user=data.user;startSyncChan();resumeRC();sync();return true;
+ if(syncCh&&!ownerOk(data.user)){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}
+ checkOwner(data.user);user=data.user;startSyncChan();resumeRC();sync();return true;
 }
 async function pushDirty(){
  for(const id of [...dirty]){const s=R.sons.find(x=>x.id===id);if(!s){dirty.delete(id);continue}
@@ -768,7 +774,7 @@ async function sync(){
   const [l,s,i,sp]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*'),sb.from('sdx_seps').select('*')]);
   const er=l.error||s.error||i.error||sp.error;if(er)throw er;
   const keep=new Map(R.sons.map(x=>[x.id,x]));
-  R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data,seps:sp.data.map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo}))};
+  R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data,seps:sp.data.map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo})),owner:user.id};
   await saveMeta();
   if(((!isLocal()&&!curListObj())||(isLocal()&&!LOC.length))&&R.lists[0]){cur=R.lists[0].id;ls.set('sdx-list',cur)}
   const have=new Set((await DB.keys('blob'))||[]);
@@ -813,7 +819,7 @@ async function addFiles(list){
  for(const f of fs){k++;
   if(f.size>50*1048576){status(T('tooBig',{n:f.name}),true);continue}
   status(T('upl',{a:k,b:fs.length,n:f.name}),false,true);
-  const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[,'mp3'])[1].toLowerCase(),ruta=uid()+'.'+ext,u=URL.createObjectURL(f),dur=await getDur(u);
+  const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[,'mp3'])[1].toLowerCase(),ruta=user.id+'/'+uid()+'.'+ext,u=URL.createObjectURL(f),dur=await getDur(u);
   const up=await sb.storage.from(BUCKET).upload(ruta,f,{contentType:f.type||'application/octet-stream',upsert:false});
   if(up.error){status(T('err')+up.error.message,true);continue}
   const ins=await sb.from('sdx_sons').insert({nome:cleanName(f.name),ruta,tipo:dur&&dur<25?'efecto':'musica',dur}).select().single();
@@ -950,7 +956,7 @@ async function applyPackage(pk){
  if(!user){
   const keep=new Map(R.sons.map(x=>[x.id,x]));
   R={lists:pk.data.lists||[],sons:(pk.data.sons||[]).map(r=>Object.assign(keep.get(r.id)||{},fromRow(r))),items:pk.data.items||[],
-   seps:(pk.data.seps||[]).map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo}))};
+   seps:(pk.data.seps||[]).map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo})),sala:true};
   await saveMeta();
   const have=new Set((await DB.keys('blob'))||[]),need=Object.keys(pk.urls||{}).filter(k=>!have.has(k));let k=0;
   for(const path of need){k++;status(T('dl',{a:k,b:need.length}),false,true);
@@ -1206,7 +1212,7 @@ function openCfg(){
   const go=$('rcGo');if(go)go.onclick=async()=>{const c=$('rcc').value.trim();if(!/^[A-Za-z0-9]{6}$/.test(c))return;go.disabled=true;const ok=await enterSala(c);go.disabled=false;if(ok)closeSheet()};
   const f=$('lf');if(f)f.onsubmit=async e=>{e.preventDefault();if(await login($('lu').value,$('lp').value)){closeSheet();render()}};
   const sy=$('syBtn');if(sy)sy.onclick=()=>{closeSheet();sync()};
-  const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;closeSheet();render();drawRC()};
+  const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;resetAcc();closeSheet();render();drawRC()};
  });
 }
 function openLib(){
@@ -1345,7 +1351,7 @@ async function setImage(s,f){
   c.getContext('2d').drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,0,0,320,320);URL.revokeObjectURL(u);
   blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}catch(e){return status(T('err')+(e.message||'imaxe'),true)}
  if(!blob)return;
- const key=s.local?'img:'+s.id+':'+Date.now():'img/'+uid()+'.jpg';
+ const key=s.local?'img:'+s.id+':'+Date.now():user.id+'/img/'+uid()+'.jpg';
  if(!s.local){if(!canNet())return status(T('needNet'),true);
   const up=await sb.storage.from(BUCKET).upload(key,blob,{contentType:'image/jpeg',upsert:false});if(up.error)return status(T('err')+up.error.message,true);
   if(s.img)sb.storage.from(BUCKET).remove([s.img])}
