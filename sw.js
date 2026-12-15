@@ -1,6 +1,6 @@
 // Son do xou: garda a app no dispositivo para que abra sen internet.
 // A páxina pídese primeiro á rede (así colle sempre a última versión) e, se non hai rede en 3,5 s, ábrese a gardada.
-const CACHE = 'sondoxou-v14';
+const CACHE = 'sondoxou-v15';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

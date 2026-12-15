@@ -155,7 +155,7 @@ main{padding:10px 10px 150px}
     <button class="hb pri" id="addBtn">+ <span data-i="add">Engadir sons</span></button>
     <button class="hb" id="dirBtn" data-i="addDir" hidden>+ Cartafol</button>
     <button class="hb" id="linkBtn" data-i="link">+ Enlace</button>
-    <button class="hb" id="libBtn" data-i="lib">Da biblioteca</button>
+    <button class="hb" id="libBtn" data-i="lib">Repertorio</button>
     <button class="hb" id="normBtn" data-i="norm">Igualar volumes</button>
     <button class="hb" id="gapBtn" data-i="addOco">+ Oco</button>
     <button class="hb" id="brkBtn" data-i="addSalto">+ Salto</button>
@@ -498,6 +498,12 @@ const TX9={
    'Itzali polikik dena poliki jaisten du; Jaitsik %20an uzten du moztu gabe; GELDITU DENAk berehala mozten du.','Kargatutako guztia gailuan gordetzen da eta internetik gabe entzuten da.',
    'Agintea: kontua duen mugikorrean, ⚙ → Sortu gela; soinua ematen duen pantailan, ⚙ → Sartu gela batean eta idatzi kodea.','Editatu: arrastatu ⠿ blokeak mugitzeko; sakatu bloke bat izena, kolorea, mota, argazkia, begizta edo bolumena aldatzeko.']}
 };for(const k in TX9)Object.assign(TX[k],TX9[k]);
+const TX10={
+ gl:{lib:'Repertorio',repT:'Repertorio da conta',repHint:'Marca o que queres nesta lista e desmarca o que non. Os sons quedan no repertorio igual.',driveB:'Enlazar cartafol de Drive',driveHint:'Pega a ligazón dun cartafol de Drive compartido como «Calquera persoa coa ligazón». Os subcartafoles (comedia, acción…) convértense en categorías. Os audios non se copian: descárganse de Drive a cada dispositivo.',driveGo:'Enlazar',driveAll:'Engadir todo a esta lista',driveRef:'Actualizar cartafoles',driveDone:'{c}: {t} audios ({n} novos)',reading:'Lendo o cartafol…',markVis:'Marcar visibles',unmarkVis:'Desmarcar visibles',saveSel:'Gardar ({a} engadir, {q} quitar)',noChg:'Sen cambios',chooseCloud:'Escolle ou crea unha lista da conta para usar o repertorio.',inList:'na lista',folders:'Cartafoles enlazados',linkFolder:'Os cartafoles de Drive enlázanse sen copiar, desde o Repertorio. Aquí podes pegar ficheiros soltos, Dropbox ou ligazóns directas.'},
+ es:{lib:'Repertorio',repT:'Repertorio de la cuenta',repHint:'Marca lo que quieres en esta lista y desmarca lo que no. Los sonidos siguen en el repertorio igual.',driveB:'Enlazar carpeta de Drive',driveHint:'Pega el enlace de una carpeta de Drive compartida como «Cualquier persona con el enlace». Las subcarpetas (comedia, acción…) se convierten en categorías. Los audios no se copian: se descargan de Drive a cada dispositivo.',driveGo:'Enlazar',driveAll:'Añadir todo a esta lista',driveRef:'Actualizar carpetas',driveDone:'{c}: {t} audios ({n} nuevos)',reading:'Leyendo la carpeta…',markVis:'Marcar visibles',unmarkVis:'Desmarcar visibles',saveSel:'Guardar ({a} añadir, {q} quitar)',noChg:'Sin cambios',chooseCloud:'Elige o crea una lista de la cuenta para usar el repertorio.',inList:'en la lista',folders:'Carpetas enlazadas',linkFolder:'Las carpetas de Drive se enlazan sin copiar, desde el Repertorio. Aquí puedes pegar archivos sueltos, Dropbox o enlaces directos.'},
+ ca:{lib:'Repertori',repT:'Repertori del compte',repHint:'Marca el que vols en aquesta llista i desmarca el que no. Els sons es queden igual al repertori.',driveB:'Enllaçar carpeta de Drive',driveHint:'Enganxa l\'enllaç d\'una carpeta de Drive compartida amb «Qualsevol persona amb l\'enllaç». Les subcarpetes (comèdia, acció…) es converteixen en categories. Els àudios no es copien: es baixen de Drive a cada dispositiu.',driveGo:'Enllaçar',driveAll:'Afegir-ho tot a aquesta llista',driveRef:'Actualitzar carpetes',driveDone:'{c}: {t} àudios ({n} nous)',reading:'Llegint la carpeta…',markVis:'Marcar visibles',unmarkVis:'Desmarcar visibles',saveSel:'Desar ({a} afegir, {q} treure)',noChg:'Sense canvis',chooseCloud:'Tria o crea una llista del compte per fer servir el repertori.',inList:'a la llista',folders:'Carpetes enllaçades',linkFolder:'Les carpetes de Drive s\'enllacen sense copiar, des del Repertori. Aquí pots enganxar fitxers solts, Dropbox o enllaços directes.'},
+ eu:{lib:'Errepertorioa',repT:'Kontuaren errepertorioa',repHint:'Markatu zerrenda honetan nahi duzuna eta kendu marka nahi ez duzunari. Soinuak errepertorioan geratzen dira.',driveB:'Lotu Driveko karpeta',driveHint:'Itsatsi «Esteka duen edonork» partekatutako Driveko karpeta baten esteka. Azpikarpetak (komedia, ekintza…) kategoria bihurtzen dira. Audioak ez dira kopiatzen: Drivetik gailu bakoitzera deskargatzen dira.',driveGo:'Lotu',driveAll:'Gehitu dena zerrenda honetara',driveRef:'Eguneratu karpetak',driveDone:'{c}: {t} audio ({n} berri)',reading:'Karpeta irakurtzen…',markVis:'Markatu ikusgaiak',unmarkVis:'Kendu marka ikusgaiei',saveSel:'Gorde ({a} gehitu, {q} kendu)',noChg:'Aldaketarik ez',chooseCloud:'Aukeratu edo sortu kontuko zerrenda bat errepertorioa erabiltzeko.',inList:'zerrendan',folders:'Lotutako karpetak',linkFolder:'Driveko karpetak kopiatu gabe lotzen dira, Errepertoriotik. Hemen fitxategi solteak, Dropbox edo esteka zuzenak itsats ditzakezu.'}
+};for(const k in TX10)Object.assign(TX[k],TX10[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -739,6 +745,24 @@ function initSB(){
  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?.user||null;render()});
 }
 const canNet=()=>sb&&user&&navigator.onLine;
+// Sons enlazados de Drive (ruta "gd:<id>"): descárganse directamente de Drive; se falla, a través do servidor (sdx-drive).
+const isGd=r=>typeof r==='string'&&r.startsWith('gd:');
+const gdUrl=id=>'https://drive.usercontent.google.com/download?id='+encodeURIComponent(id)+'&export=download&confirm=t';
+async function fetchGd(ruta,secret){
+ const id=ruta.slice(3);
+ try{const r=await fetch(gdUrl(id),{credentials:'omit'});const ct=r.headers.get('content-type')||'';
+  if(r.ok&&!/text\/html/.test(ct)){const b=await r.blob();if(b.size>2000)return b}}catch(e){}
+ const h={apikey:SB_KEY};let q='';
+ if(secret)q='&s='+secret;else{try{const{data}=await sb.auth.getSession();if(data.session)h.Authorization='Bearer '+data.session.access_token}catch(e){}}
+ const r=await fetch(SB_URL+'/functions/v1/sdx-drive?id='+encodeURIComponent(id)+q,{headers:h});
+ if(!r.ok)throw new Error('HTTP '+r.status);return await r.blob();
+}
+async function fetchMany(list,get,done){let i=0,k=0;const n=list.length;
+ const w=async()=>{while(i<n){const x=list[i++];try{const b=await get(x);if(b)await done(x,b)}catch(e){}k++;status(T('dl',{a:k,b:n}),false,true)}};
+ await Promise.all([w(),w(),w()]);}
+async function fixDurs(){
+ for(const s of R.sons){if(!isGd(s.ruta)||s.dur||!urlOf(s))continue;const d=await getDur(urlOf(s));if(!d)continue;s.dur=d;if(d<25&&s.tipo==='musica')s.tipo='efecto';markSave(s)}
+}
 // Cada conta ten as súas listas: se no dispositivo hai datos doutra conta, bórranse (os audios gardados quedan, pero non se ven).
 function ownerOk(u){if(!u)return true;const o=R.owner||(R.lists.length?(R.sala?'sala':'outracousa'+DOM):'');return !o||o===u.id||o===u.email}
 function resetAcc(){R={lists:[],sons:[],items:[],seps:[]};dirty.clear();saveDirty();dirtyI.clear();saveDirtyI();dirtyS.clear();delS.clear();saveDirtyS();
@@ -778,13 +802,12 @@ async function sync(){
   await saveMeta();
   if(((!isLocal()&&!curListObj())||(isLocal()&&!LOC.length))&&R.lists[0]){cur=R.lists[0].id;ls.set('sdx-list',cur)}
   const have=new Set((await DB.keys('blob'))||[]);
-  const need=ls.get('sdx-ctrlonly','')==='1'?[]:R.sons.filter(x=>!have.has(x.ruta)).map(x=>x.ruta).concat(R.sons.filter(x=>x.img&&!have.has(x.img)).map(x=>x.img));
-  let k=0;
-  for(const ruta of need){k++;status(T('dl',{a:k,b:need.length}),false,true);
-   const {data,error}=await sb.storage.from(BUCKET).download(ruta);
-   if(!error&&data){await DB.put('blob',data,ruta);urls.set(ruta,URL.createObjectURL(data))}}
-  await loadUrls();render();
-  const miss=R.sons.filter(x=>!urlOf(x)).length;status(miss?T('missing',{n:miss}):T('synced'),!!miss);
+  const inAny=new Set(R.items.map(i=>i.son_id)),want=x=>!isGd(x.ruta)||inAny.has(x.id);
+  const need=ls.get('sdx-ctrlonly','')==='1'?[]:R.sons.filter(x=>want(x)&&!have.has(x.ruta)).map(x=>x.ruta).concat(R.sons.filter(x=>x.img&&!have.has(x.img)).map(x=>x.img));
+  await fetchMany(need,async ruta=>{if(isGd(ruta))return fetchGd(ruta);const{data,error}=await sb.storage.from(BUCKET).download(ruta);return error?null:data},
+   async(ruta,b)=>{await DB.put('blob',b,ruta);urls.set(ruta,URL.createObjectURL(b))});
+  await loadUrls();render();await fixDurs();
+  const miss=ls.get('sdx-ctrlonly','')==='1'?0:R.sons.filter(x=>want(x)&&!urlOf(x)).length;status(miss?T('missing',{n:miss}):T('synced'),!!miss);
  }catch(e){status(T('err')+(e.message||e),true)}
  syncing=false;predecode();
 }
@@ -959,8 +982,8 @@ async function applyPackage(pk){
    seps:(pk.data.seps||[]).map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo})),sala:true};
   await saveMeta();
   const have=new Set((await DB.keys('blob'))||[]),need=Object.keys(pk.urls||{}).filter(k=>!have.has(k));let k=0;
-  for(const path of need){k++;status(T('dl',{a:k,b:need.length}),false,true);
-   try{const r=await fetch(pk.urls[path]);if(r.ok){const b=await r.blob();await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b))}}catch(e){}}
+  await fetchMany(need,async path=>{if(isGd(path))return fetchGd(path,pk.secret);const r=await fetch(pk.urls[path]);return r.ok?await r.blob():null},
+   async(path,b)=>{await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b))});k=need.length;
   await loadUrls();
  }else await sync();
  if(pk.lista_id&&R.lists.some(l=>l.id===pk.lista_id)){cur=pk.lista_id;ls.set('sdx-list',cur)}
@@ -1122,13 +1145,15 @@ function openLog(){
 
 // ---------- importar desde enlaces (función sdx-importar en Supabase) ----------
 function openLink(){
- openSheet(`<h3>${esc(T('linkT'))}</h3><p class="hint">${esc(T('linkHint'))}</p>
+ openSheet(`<h3>${esc(T('linkT'))}</h3><p class="hint">${esc(T('linkHint'))}</p><p class="hint">${esc(T('linkFolder'))}</p>
   <input type="text" id="lnk" placeholder="https://drive.google.com/…" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px">
   <div class="drow"><button class="hb pri" id="lnkGo">${esc(T('importB'))}</button><button class="hb" data-x>${esc(T('close'))}</button></div><div id="lnkRes"></div>`,()=>{
   $('lnkGo').onclick=async()=>{
    const u=$('lnk').value.trim();if(!u)return;if(!canNet())return status(T('needNet'),true);
    const btn=$('lnkGo'),res=$('lnkRes');btn.disabled=true;res.innerHTML=`<p class="hint">${esc(T('importing'))}</p>`;
-   let r;try{r=await sb.functions.invoke('sdx-importar',{body:{url:u,lista_id:cur}})}catch(e){r={error:e}}
+   const isFold=/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\//.test(u);
+   let r;try{r=await sb.functions.invoke(isFold?'sdx-drive':'sdx-importar',{body:{url:u,lista_id:cur}})}catch(e){r={error:e}}
+   if(isFold&&r.data&&!r.error){btn.disabled=false;res.innerHTML=`<p class="hint">${esc(T('driveDone',{c:r.data.cartafol||'Drive',t:r.data.total,n:r.data.novos}))}</p>`;await sync();changed();render();return}
    btn.disabled=false;
    if(r.error||!r.data){let msg=r.error?.message||'?';try{const j=await r.error.context.json();msg=j.error||msg}catch(x){}
     res.innerHTML=`<p class="hint" style="color:var(--stop)">${esc(T('err')+msg)}</p>`;return}
@@ -1216,14 +1241,55 @@ function openCfg(){
  });
 }
 function openLib(){
- const inL=new Set(listSounds().map(s=>s.id)),rest=R.sons.filter(s=>!inL.has(s.id)).sort((a,b)=>a.nome.localeCompare(b.nome));
- openSheet(`<h3>${esc(T('lib'))}</h3>${rest.length>6?`<input type="text" id="libQ" placeholder="${esc(T('search'))}" autocomplete="off" style="margin-bottom:6px">`:''}${rest.length?rest.map(s=>`<label class="chk t-${s.tipo}"><input type="checkbox" value="${esc(s.id)}"><span>${esc(s.nome)}</span></label>`).join(''):`<p class="hint">${esc(T('libEmpty'))}</p>`}
- <div class="drow">${rest.length?`<button class="hb pri" id="libAdd">${esc(T('addSel'))}</button>`:''}<button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
-  const q=$('libQ');if(q)q.oninput=()=>{const t=q.value.trim().toLowerCase();body.querySelectorAll('label.chk').forEach(l=>l.hidden=!!t&&!l.textContent.toLowerCase().includes(t))};
-  const b=$('libAdd');if(b)b.onclick=async()=>{if(!canNet())return status(T('needNet'),true);
-   let o=listSounds().length;const rows=[...body.querySelectorAll('input:checked')].map(i=>({lista_id:cur,son_id:i.value,orde:o++}));if(!rows.length)return;
-   const r=await sb.from('sdx_lista_sons').insert(rows);if(r.error)return status(T('err')+r.error.message,true);
-   R.items.push(...rows);saveMeta();closeSheet();render();changed()};
+ if(isLocal()||!user){openSheet(`<h3>${esc(T('lib'))}</h3><p class="hint">${esc(T('chooseCloud'))}</p><div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`);return}
+ const inL=new Set(R.items.filter(i=>i.lista_id===cur).map(i=>i.son_id));
+ const cats=[...new Set(R.sons.flatMap(tagsOf))].sort((x,y)=>x.localeCompare(y));
+ const all=[...R.sons].sort((x,y)=>((tagsOf(x)[0]||'~').localeCompare(tagsOf(y)[0]||'~'))||x.nome.localeCompare(y.nome));
+ let cat='';
+ openSheet(`<h3>${esc(T('repT'))}</h3>
+ <details id="drv"${R.sons.length?'':' open'}><summary class="hb" style="display:inline-flex;align-items:center">🔗 ${esc(T('driveB'))}</summary>
+  <p class="hint">${esc(T('driveHint'))}</p>
+  <input type="text" id="drvU" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <label class="chk" style="border:0"><input type="checkbox" id="drvAll"><span>${esc(T('driveAll'))}</span></label>
+  <div class="drow" style="margin-top:4px"><button class="hb pri" id="drvGo">${esc(T('driveGo'))}</button><button class="hb" id="drvRef">↻ ${esc(T('driveRef'))}</button></div>
+  <div id="drvRes"></div></details>
+ ${all.length?`<p class="hint">${esc(T('repHint'))}</p>
+ ${cats.length?`<div class="tags" id="libC" style="margin-top:6px"><button data-c="" class="sel">${esc(T('all'))}</button>${cats.map(c=>`<button data-c="${esc(c)}">#${esc(c)}</button>`).join('')}</div>`:''}
+ ${all.length>6?`<input type="text" id="libQ" placeholder="${esc(T('search'))}" autocomplete="off" style="margin-bottom:6px">`:''}
+ <div class="drow" style="margin:0 0 4px"><button class="hb" id="libM">☑ ${esc(T('markVis'))}</button><button class="hb" id="libU">☐ ${esc(T('unmarkVis'))}</button></div>
+ <div id="libL">${all.map(x=>`<label class="chk t-${x.tipo}" data-tags="${esc(tagsOf(x).join('|'))}"><input type="checkbox" value="${esc(x.id)}"${inL.has(x.id)?' checked':''}><span>${esc(x.nome)}${tagsOf(x).length?` <small class="hint">#${esc(tagsOf(x).join(' #'))}</small>`:''}</span></label>`).join('')}</div>`:`<p class="hint">${esc(T('libEmpty'))}</p>`}
+ <div class="drow" style="position:sticky;bottom:0;background:var(--bg);padding-top:6px">${all.length?`<button class="hb pri" id="libSave" disabled>${esc(T('noChg'))}</button>`:''}<button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
+  const boxes=()=>[...body.querySelectorAll('#libL input')];
+  const vis=()=>boxes().filter(i=>!i.closest('label').hidden);
+  const upd=()=>{const b=$('libSave');if(!b)return;const on=new Set(boxes().filter(i=>i.checked).map(i=>i.value));
+   const ad=[...on].filter(x=>!inL.has(x)).length,qu=[...inL].filter(x=>!on.has(x)).length;
+   b.disabled=!(ad||qu);b.textContent=ad||qu?T('saveSel',{a:ad,q:qu}):T('noChg')};
+  const filt=()=>{const t=($('libQ')?.value||'').trim().toLowerCase();
+   body.querySelectorAll('#libL label.chk').forEach(l=>{const tg=l.dataset.tags?l.dataset.tags.split('|'):[];l.hidden=(!!t&&!l.textContent.toLowerCase().includes(t))||(!!cat&&!tg.includes(cat))})};
+  const L=$('libL');if(L)L.onchange=upd;
+  const q=$('libQ');if(q)q.oninput=filt;
+  const C=$('libC');if(C)C.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c===cat?'':b.dataset.c;C.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.c===cat));filt()};
+  const m=$('libM');if(m)m.onclick=()=>{vis().forEach(i=>i.checked=true);upd()};
+  const u=$('libU');if(u)u.onclick=()=>{vis().forEach(i=>i.checked=false);upd()};
+  const sv=$('libSave');if(sv)sv.onclick=async()=>{if(!canNet())return status(T('needNet'),true);
+   const on=new Set(boxes().filter(i=>i.checked).map(i=>i.value)),ad=all.filter(x=>on.has(x.id)&&!inL.has(x.id)).map(x=>x.id),qu=[...inL].filter(x=>!on.has(x));
+   sv.disabled=true;
+   if(qu.length){const r=await sb.from('sdx_lista_sons').delete().eq('lista_id',cur).in('son_id',qu);if(r.error){sv.disabled=false;return status(T('err')+r.error.message,true)}
+    R.items=R.items.filter(x=>!(x.lista_id===cur&&qu.includes(x.son_id)))}
+   if(ad.length){let o=Math.max(-1,...listAll().map(x=>itemOf(x).orde??x.orde??-1))+1;
+    const rows=ad.map(id=>({lista_id:cur,son_id:id,orde:o++}));const r=await sb.from('sdx_lista_sons').insert(rows);if(r.error){sv.disabled=false;return status(T('err')+r.error.message,true)}
+    R.items.push(...rows)}
+   saveMeta();closeSheet();render();changed();if(ad.length)sync()};
+  const go=$('drvGo'),res=$('drvRes');
+  const callDrive=async pl=>{if(!canNet())return status(T('needNet'),true);go.disabled=true;$('drvRef').disabled=true;res.innerHTML=`<p class="hint">${esc(T('reading'))}</p>`;
+   let r;try{r=await sb.functions.invoke('sdx-drive',{body:pl})}catch(e){r={error:e}}
+   go.disabled=false;$('drvRef').disabled=false;
+   if(r.error||!r.data){let msg=r.error?.message||'?';try{const j=await r.error.context.json();msg=j.error||msg}catch(x){}res.innerHTML=`<p class="hint" style="color:var(--stop)">${esc(T('err')+msg)}</p>`;return}
+   const d=r.data,ls2=d.cartafoles||[d];
+   res.innerHTML=ls2.map(x=>`<p class="hint">${esc(x.erro?(x.cartafol+': '+x.erro):T('driveDone',{c:x.cartafol||'Drive',t:x.total,n:x.novos}))}</p>`).join('');
+   await sync();changed();setTimeout(openLib,900)};
+  go.onclick=()=>{const u=$('drvU').value.trim();if(u)callDrive({url:u,lista_id:$('drvAll').checked?cur:null})};
+  $('drvRef').onclick=()=>callDrive({refresh:true});
  });
 }
 
@@ -1427,7 +1493,7 @@ async function deleteSound(s){
  const v=voices.get(s.id);if(v)killV(v);
  if(s.local){LOC=LOC.filter(x=>x!==s);DB.del('loc',s.id);DB.del('blob',s.id);closeSheet();render();return}
  if(!canNet())return status(T('needNet'),true);
- await sb.storage.from(BUCKET).remove([s.ruta]);
+ if(!isGd(s.ruta))await sb.storage.from(BUCKET).remove([s.ruta]);
  const r=await sb.from('sdx_sons').delete().eq('id',s.id);if(r.error)return status(T('err')+r.error.message,true);
  R.sons=R.sons.filter(x=>x!==s);R.items=R.items.filter(x=>x.son_id!==s.id);DB.del('blob',s.ruta);saveMeta();closeSheet();render();changed();
 }
