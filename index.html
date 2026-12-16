@@ -141,6 +141,14 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
 .editing .pad .hd{display:grid}
 .pad.on .hd{color:#fff;background:transparent}
 .editing .pad .hd{z-index:3}
+#qbar{display:flex;gap:6px;margin:0 0 8px}#qbar[hidden]{display:none}
+#q{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px;color:var(--ink)}
+#nextBtn{flex:0 1 48%;min-width:0;height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#selbar{display:flex;align-items:center;gap:6px;padding:0 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#selbar[hidden]{display:none}
+#selbar b{flex:1;min-width:0;font-size:14px;line-height:1.15}#selbar .hb{height:42px;padding:0 12px}
+.pad.picked{outline:4px solid var(--ink);outline-offset:2px}
+.pad.picked::after{content:'✓';position:absolute;top:4px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 15px/24px sans-serif;text-align:center;z-index:4}
 .it.dragging{z-index:9;box-shadow:0 12px 30px #0005;pointer-events:none;transition:none}
 .it.over-b{box-shadow:inset 5px 0 0 var(--ink)}
 .it.over-a{box-shadow:inset -5px 0 0 var(--ink)}
@@ -168,9 +176,11 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
     <button class="hb" id="gapBtn" data-i="addOco">+ Oco</button>
     <button class="hb" id="brkBtn" data-i="addSalto">+ Salto</button>
     <button class="hb" id="sortBtn" data-i="sortType">Ordenar por tipo</button>
+    <button class="hb" id="multiBtn" data-i="multi">☑ Varios</button>
     <p class="hint" style="flex-basis:100%;margin:0" data-i="dragHint"></p>
   </div>
   <div class="empty" id="empty"><h2 id="emptyT"></h2><p id="emptyP"></p><button class="hb pri" id="emptyBtn"></button></div>
+  <div id="qbar" hidden><input type="search" id="q" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="hb" id="nextBtn" hidden></button></div>
   <div class="tags" id="tags"></div>
   <div class="grid" id="grid"></div>
   <p class="hint" id="keysHint" hidden></p>
@@ -199,6 +209,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--ink)}
 .remote #vu{display:none}
 </style>
 <footer>
+  <div id="selbar" hidden><b id="selN"></b><button class="hb" id="selChg"></button><button class="hb" id="selPaste">📋</button><button class="hb del" id="selRm"></button><button class="hb pri" id="selOk">✓</button></div>
   <div id="fxbar" class="fxbar" hidden></div>
   <div class="row"><label for="vol" data-i="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="1"><div id="vu" aria-hidden="true"><i></i></div></div>
   <div class="row"><button class="big" id="fadeBtn" data-i="fade">Fundido</button><button id="secBtn">3 s</button><button id="duckBtn" data-i="duck">Baixar</button><button class="big" id="stopBtn" data-i="stop">PARAR TODO</button></div>
@@ -336,6 +347,7 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:16px 0 4px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
 <script>
+let lastSeq=null,qF='',selMode=false;const selSet=new Set();
 {
 const SB_URL='https://ofupwqrzbtzykvnyocue.supabase.co',SB_KEY='sb_publishable_bGQqNOI6ibX5yk_5ll8C9A_QYqknqLZ',BUCKET='sondoxou',DOM='@sondoxou.app';
 const FL={
@@ -540,6 +552,12 @@ const TX11={
 };for(const k in TX11)Object.assign(TX[k],TX11[k]);
 const TX12={gl:{fxFix:'Efectos sempre á vista nunha barra fixa abaixo'},es:{fxFix:'Efectos siempre a la vista en una barra fija abajo'},ca:{fxFix:'Efectes sempre a la vista en una barra fixa a baix'},eu:{fxFix:'Efektuak beti ikusgai, beheko barra finko batean'}};
 for(const k in TX12)Object.assign(TX[k],TX12[k]);
+const TX13={
+ gl:{search:'🔍 Buscar (nome ou #etiqueta)',next:'⏭ {n}',nextT:'Seguinte da lista',rcNoAudio:'toca a pantalla da cabina para activar o son',rcFiles:'{a}/{b} descargados',copySet:'📋 Copiar axustes',pasteSet:'Pegar axustes',copied:'Axustes copiados: nivel, entrada, saída, tipo e cor',pasted:'Axustes pegados en {n}',multi:'☑ Varios',nSel:'{n} seleccionados',selChg:'Cambiar…',selRm:'Quitar',selHint:'Toca os botóns para seleccionalos.',selT:'Cambiar {n} sons',typeL:'Tipo',keep:'Sen cambiar',applyB:'Aplicar',removedN:'Quitados {n} da lista',comp:'Comprimir os audios ao subilos (MP3 160 kbps: ocupan moito menos)',compressing:'Comprimindo {n}… {p}%',migrar:'Substituír os audios xa subidos co mesmo nome (consérvanse os axustes e libérase espazo)',migrated:'{n} pasaron a Drive'},
+ es:{search:'🔍 Buscar (nombre o #etiqueta)',next:'⏭ {n}',nextT:'Siguiente de la lista',rcNoAudio:'toca la pantalla de la cabina para activar el sonido',rcFiles:'{a}/{b} descargados',copySet:'📋 Copiar ajustes',pasteSet:'Pegar ajustes',copied:'Ajustes copiados: nivel, entrada, salida, tipo y color',pasted:'Ajustes pegados en {n}',multi:'☑ Varios',nSel:'{n} seleccionados',selChg:'Cambiar…',selRm:'Quitar',selHint:'Toca los botones para seleccionarlos.',selT:'Cambiar {n} sonidos',typeL:'Tipo',keep:'Sin cambiar',applyB:'Aplicar',removedN:'Quitados {n} de la lista',comp:'Comprimir los audios al subirlos (MP3 160 kbps: ocupan mucho menos)',compressing:'Comprimiendo {n}… {p}%',migrar:'Sustituir los audios ya subidos con el mismo nombre (se conservan los ajustes y se libera espacio)',migrated:'{n} pasaron a Drive'},
+ ca:{search:'🔍 Cercar (nom o #etiqueta)',next:'⏭ {n}',nextT:'Següent de la llista',rcNoAudio:'toca la pantalla de la cabina per activar el so',rcFiles:'{a}/{b} baixats',copySet:'📋 Copiar ajustos',pasteSet:'Enganxar ajustos',copied:'Ajustos copiats: nivell, entrada, sortida, tipus i color',pasted:'Ajustos enganxats a {n}',multi:'☑ Diversos',nSel:'{n} seleccionats',selChg:'Canviar…',selRm:'Treure',selHint:'Toca els botons per seleccionar-los.',selT:'Canviar {n} sons',typeL:'Tipus',keep:'Sense canviar',applyB:'Aplicar',removedN:'Trets {n} de la llista',comp:'Comprimir els àudios en pujar-los (MP3 160 kbps: ocupen molt menys)',compressing:'Comprimint {n}… {p}%',migrar:'Substituir els àudios ja pujats amb el mateix nom (es conserven els ajustos i s\'allibera espai)',migrated:'{n} han passat a Drive'},
+ eu:{search:'🔍 Bilatu (izena edo #etiketa)',next:'⏭ {n}',nextT:'Zerrendako hurrengoa',rcNoAudio:'ukitu kabinako pantaila soinua aktibatzeko',rcFiles:'{a}/{b} deskargatuta',copySet:'📋 Kopiatu ezarpenak',pasteSet:'Itsatsi ezarpenak',copied:'Ezarpenak kopiatuta: maila, sarrera, irteera, mota eta kolorea',pasted:'Ezarpenak itsatsita {n}(e)tan',multi:'☑ Batzuk',nSel:'{n} hautatuta',selChg:'Aldatu…',selRm:'Kendu',selHint:'Ukitu botoiak hautatzeko.',selT:'Aldatu {n} soinu',typeL:'Mota',keep:'Aldatu gabe',applyB:'Aplikatu',removedN:'{n} kendu dira zerrendatik',comp:'Konprimitu audioak igotzean (MP3 160 kbps: askoz gutxiago hartzen dute)',compressing:'{n} konprimitzen… %{p}',migrar:'Ordeztu izen bereko audio igoak (ezarpenak gordetzen dira eta lekua askatzen da)',migrated:'{n} Drivera pasatu dira'}
+};for(const k in TX13)Object.assign(TX[k],TX13[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -569,7 +587,7 @@ const urls=new Map();          // clave -> objectURL
 let pendId=null,pendT=0,RC=null,ctrlE=[],duck=false,locked=ls.get('sdx-lock','0')==='1',tagF='',armId=null,armT=0;
 const remote=()=>!!(RC&&RC.role==='ctrl');
 const keyOf=s=>s.local?s.id:s.ruta;
-const urlOf=s=>s.ctrl?'r':urls.get(keyOf(s));
+const urlOf=s=>s.ctrl?(s._ok===0?null:'r'):urls.get(keyOf(s));
 const imgUrl=s=>s.ctrl?(RC&&RC.thumbs.get(s.id)):(s.img?urls.get(s.img):null);
 const KEYS='1234567890qwertyuiopasdghjklzxcvnm';
 let dirty=new Set(JSON.parse(ls.get('sdx-dirty','[]')));
@@ -665,7 +683,7 @@ let wl=null;
 function keepAwake(){try{if(navigator.wakeLock&&(!wl||wl.released))navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(ctx)keepAwake();kickRC();if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}});
 function ac(){
- if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C();master=ctx.createGain();master.gain.value=+$('vol').value;master.connect(ctx.destination);
+ if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C();ctx.onstatechange=()=>{try{sendState(true);drawRC()}catch(e){}};master=ctx.createGain();master.gain.value=+$('vol').value;master.connect(ctx.destination);
   TYPES.forEach(t=>{LG[t]=ctx.createGain();LG[t].gain.value=layerVol[t];LG[t].connect(master)});
   meter=ctx.createAnalyser();meter.fftSize=1024;master.connect(meter);meterBuf=new Float32Array(meter.fftSize);
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -753,7 +771,10 @@ function ended(v){
 function stopAtTrim(v){const te=trimPts(v.s,v.dur)[1];if(te<v.dur-0.02){try{v.src.stop(ctx.currentTime+Math.max(0,te-posOf(v)))}catch(e){}}}
 function resolveV(v){if(remote())return rcSend('cmd',{a:'rs',id:v.s.id});if(v.kind!=='buf'||!v.loopOn)return;v.pr=posOf(v);v.tr=ctx.currentTime;v.loopOn=false;v.src.loop=false;stopAtTrim(v);render()}
 function tap(s){
+ if(edit&&selMode){selSet.has(s.id)?selSet.delete(s.id):selSet.add(s.id);render();return}
  if(edit)return openSound(s);
+ if(s.tipo!=='efecto')lastSeq=s.id;
+ if(qF){qF='';$('q').value='';setTimeout(render,0)}
  if(remote()){pendId=s.id;pendT=Date.now();rcSend('cmd',{a:'tap',id:s.id});render();setTimeout(()=>{if(pendId===s.id){pendId=null;render()}},1500);return}
  if(cueMode)return cue(s);
  toggle(s);
@@ -841,16 +862,17 @@ async function sync(){
   await pushDirty();
   const [l,s,i,sp]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*'),sb.from('sdx_seps').select('*')]);
   const er=l.error||s.error||i.error||sp.error;if(er)throw er;
-  const keep=new Map(R.sons.map(x=>[x.id,x]));
+  const keep=new Map(R.sons.map(x=>[x.id,x])),prevR=new Map(R.sons.map(x=>[x.id,x.ruta]));
   R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data,seps:sp.data.map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo,tit:r.titulo||null})),owner:user.id};
   await saveMeta();
   if(((!isLocal()&&!curListObj())||(isLocal()&&!LOC.length))&&R.lists[0]){cur=R.lists[0].id;ls.set('sdx-list',cur)}
   const have=new Set((await DB.keys('blob'))||[]);
+  for(const x of R.sons){const o=prevR.get(x.id);if(o&&o!==x.ruta&&have.has(o)&&!have.has(x.ruta)){const b=await DB.get('blob',o);if(b){await DB.put('blob',b,x.ruta);have.add(x.ruta);urls.delete(o)}}}
   const inAny=new Set(R.items.map(i=>i.son_id)),want=x=>!isGd(x.ruta)||inAny.has(x.id);
   const need=ls.get('sdx-ctrlonly','')==='1'?[]:R.sons.filter(x=>want(x)&&!have.has(x.ruta)).map(x=>x.ruta).concat(R.sons.filter(x=>x.img&&!have.has(x.img)).map(x=>x.img));
   await fetchMany(need,async ruta=>{if(isGd(ruta))return fetchGd(ruta);const{data,error}=await sb.storage.from(BUCKET).download(ruta);return error?null:data},
-   async(ruta,b)=>{await DB.put('blob',b,ruta);urls.set(ruta,URL.createObjectURL(b))});
-  await loadUrls();render();await fixDurs();
+   async(ruta,b)=>{await DB.put('blob',b,ruta);urls.set(ruta,URL.createObjectURL(b));sendState()});
+  await loadUrls();render();await fixDurs();sendState(true);
   const miss=ls.get('sdx-ctrlonly','')==='1'?0:R.sons.filter(x=>want(x)&&!urlOf(x)).length;status(miss?T('missing',{n:miss}):T('synced'),!!miss);
  }catch(e){status(T('err')+(e.message||e),true)}
  syncing=false;predecode();
@@ -872,6 +894,28 @@ function markSave(s){
 // ---------- importar / subir ----------
 const getDur=url=>new Promise(res=>{const a=new Audio();let d=0;const f=v=>{if(!d){d=1;res(v)}};a.preload='metadata';a.onloadedmetadata=()=>f(isFinite(a.duration)?a.duration:0);a.onerror=()=>f(0);setTimeout(()=>f(0),6000);a.src=url});
 const cleanName=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
+let lameP=null;
+const loadLame=()=>lameP||(lameP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';sc.onload=()=>window.lamejs?res(window.lamejs):rej(new Error('lamejs'));sc.onerror=()=>{lameP=null;rej(new Error('lamejs'))};document.head.appendChild(sc)}));
+// Os audios pesados (WAV, FLAC, MP3 de moita calidade) pásanse a MP3 160 kbps antes de subilos
+async function maybeCompress(f,dur){
+ if(ls.get('sdx-comp','1')!=='1'||!dur||dur>1500)return f;
+ const kbps=f.size*8/dur/1000;if(kbps<210&&!/\.(wav|aiff?|flac)$/i.test(f.name))return f;
+ try{
+  const L=await loadLame();const ac=ctx||window.__dac||(window.__dac=new (window.AudioContext||window.webkitAudioContext)());
+  const b=await ac.decodeAudioData(await f.arrayBuffer());
+  const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate;if(![32000,44100,48000].includes(sr))return f;
+  const enc=new L.Mp3Encoder(ch,sr,ch===1?96:160),B=1152*24,n=b.length,out=[];
+  const c0=b.getChannelData(0),c1=ch>1?b.getChannelData(1):null,i0=new Int16Array(B),i1=new Int16Array(B);
+  const cv=(src,dst,o,len)=>{for(let i=0;i<len;i++){const v=src[o+i];dst[i]=v>=1?32767:v<=-1?-32768:v*32767}};
+  let tk=performance.now();
+  for(let o=0;o<n;o+=B){const len=Math.min(B,n-o);cv(c0,i0,o,len);if(c1)cv(c1,i1,o,len);
+   const m=c1?enc.encodeBuffer(i0.subarray(0,len),i1.subarray(0,len)):enc.encodeBuffer(i0.subarray(0,len));if(m.length)out.push(new Uint8Array(m));
+   if(performance.now()-tk>40){status(T('compressing',{n:f.name,p:Math.round(o/n*100)}),false,true);await new Promise(z=>setTimeout(z,0));tk=performance.now()}}
+  const e=enc.flush();if(e.length)out.push(new Uint8Array(e));
+  const nf=new File(out,f.name.replace(/\.[^.]+$/,'')+'.mp3',{type:'audio/mpeg'});
+  return nf.size<f.size*0.8?nf:f;
+ }catch(e){return f}
+}
 async function addFiles(list){
  const fs=[...list].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg|flac|opus)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
  if(!fs.length)return;
@@ -884,17 +928,19 @@ async function addFiles(list){
  if(!canNet()){status(T('needNet'),true);return}
  let k=0,ord=listSounds().length;
  for(const f of fs){k++;
-  if(f.size>50*1048576){status(T('tooBig',{n:f.name}),true);continue}
+  const nome0=cleanName(f.name),u0=URL.createObjectURL(f),dur=await getDur(u0);
+  const g=await maybeCompress(f,dur);if(g!==f)URL.revokeObjectURL(u0);
+  if(g.size>50*1048576){status(T('tooBig',{n:f.name}),true);continue}
   status(T('upl',{a:k,b:fs.length,n:f.name}),false,true);
-  const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[,'mp3'])[1].toLowerCase(),ruta=user.id+'/'+uid()+'.'+ext,u=URL.createObjectURL(f),dur=await getDur(u);
-  const up=await sb.storage.from(BUCKET).upload(ruta,f,{contentType:f.type||'application/octet-stream',upsert:false});
+  const ext=(g.name.match(/\.([a-z0-9]+)$/i)||[,'mp3'])[1].toLowerCase(),ruta=user.id+'/'+uid()+'.'+ext,u=g===f?u0:URL.createObjectURL(g);
+  const up=await sb.storage.from(BUCKET).upload(ruta,g,{contentType:g.type||'application/octet-stream',upsert:false});
   if(up.error){status(T('err')+up.error.message,true);continue}
-  const ins=await sb.from('sdx_sons').insert({nome:cleanName(f.name),ruta,tipo:dur&&dur<25?'efecto':'musica',dur}).select().single();
+  const ins=await sb.from('sdx_sons').insert({nome:nome0,ruta,tipo:dur&&dur<25?'efecto':'musica',dur}).select().single();
   if(ins.error){status(T('err')+ins.error.message,true);continue}
   const it={lista_id:cur,son_id:ins.data.id,orde:ord++};
   const li=await sb.from('sdx_lista_sons').insert(it);if(li.error){status(T('err')+li.error.message,true)}
   R.sons.push(fromRow(ins.data));if(!li.error)R.items.push(it);
-  await DB.put('blob',f,ruta);urls.set(ruta,u);saveMeta();render();
+  await DB.put('blob',g,ruta);urls.set(ruta,u);saveMeta();render();
  }
  status(T('synced'));changed();
 }
@@ -936,17 +982,24 @@ function render(){
  const VS=visibleSounds(),keyIdx=new Map(VS.slice(0,KEYS.length).map((x,i)=>[x.id,KEYS[i]]));
  document.body.classList.toggle('haskeys',fine.matches);
  $('keysHint').hidden=!fine.matches||!L.length||edit;$('keysHint').textContent=T('keysHint');
- const padHtml=s=>{const v=voices.get(s.id);const im=imgUrl(s),ky=keyIdx.get(s.id),chn=itemOf(s).encadea;return `<button class="it pad t-${s.tipo}${im?' hasimg':(s.tipo==='efecto'&&emojiOf(dispName(s))?' hasem':'')}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${cueSid===s.id?' cueing':''}${pendId===s.id&&remote()?' pend':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}" aria-label="${esc(dispName(s)+' · '+T(s.tipo))}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span>${ky?`<kbd class="k">${ky}</kbd>`:''}${label(s)}<small><span>${ICON[s.tipo]||''}${s.bucle?' ↻':''}${chn?' →':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(effDur(s)):''}</span></small></button>`};
+ const padHtml=s=>{const v=voices.get(s.id);const im=imgUrl(s),ky=keyIdx.get(s.id),chn=itemOf(s).encadea;return `<button class="it pad t-${s.tipo}${im?' hasimg':(s.tipo==='efecto'&&emojiOf(dispName(s))?' hasem':'')}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${selSet.has(s.id)?' picked':''}${cueSid===s.id?' cueing':''}${pendId===s.id&&remote()?' pend':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}" aria-label="${esc(dispName(s)+' · '+T(s.tipo))}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span>${ky?`<kbd class="k">${ky}</kbd>`:''}${label(s)}<small><span>${ICON[s.tipo]||''}${s.bucle?' ↻':''}${chn?' →':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(effDur(s)):''}</span></small></button>`};
  let prevG,html='';const fxOn=!edit&&ls.get('sdx-fxfix','1')==='1',fxQ=[];
  for(const s of E){
   if(fxOn&&!s.sep&&s.tipo==='efecto'){fxQ.push(s);continue}
   if(tagF&&(s.sep||!tagsOf(s).includes(tagF)))continue;
+  if(qF&&(s.sep||!nrm(dispName(s)+' '+s.nome+' #'+tagsOf(s).join(' #')).includes(qF)))continue;
   const g=grpOf(s);
   if(g!==prevG){if(g)html+=`<div class="sec">${esc(g)}</div>`;else if(prevG!==undefined)html+='<div class="sec">&nbsp;</div>';prevG=g}
   if(s.sep){const tt=s.tit||'';html+=`<div class="it ${s.sep==='salto'?'brk':'gap'}${tt?' hast':''}" data-id="${esc(s.id)}"><span class="hd" aria-hidden="true">⠿</span><span class="lb">${esc(T(s.sep))}${tt?`: <b>${esc(tt)}</b>`:` · <i>${esc(T('editTit'))}</i>`}</span>${tt?(s.sep==='salto'?`<span class="sepT">${esc(tt)}</span>`:`<span class="gt">${esc(tt)}</span>`):''}<button class="dx" data-del="${esc(s.id)}" aria-label="${esc(T('delAll'))}">✕</button></div>`;continue}
   html+=padHtml(s);
  }
  $('grid').innerHTML=html;
+ {const seq=E.filter(x=>!x.sep&&x.tipo!=='efecto'),qb=$('qbar');qb.hidden=edit||E.filter(x=>!x.sep).length<8;
+  const i=lastSeq?seq.findIndex(x=>x.id===lastSeq):-1,nx=seq[i+1],nb=$('nextBtn');nb.hidden=!nx||qb.hidden;
+  if(nx){nb.textContent=T('next',{n:dispName(nx)});nb.title=T('nextT');nb.dataset.id=nx.id;nb.className='hb t-'+nx.tipo}
+  $('q').placeholder=T('search');}
+ {const sb2=$('selbar');sb2.hidden=!(edit&&selMode);if(!sb2.hidden){$('selN').textContent=selSet.size?T('nSel',{n:selSet.size}):T('selHint');$('selChg').textContent=T('selChg');$('selRm').textContent=T('selRm');['selChg','selRm','selPaste'].forEach(k=>$(k).disabled=!selSet.size);$('selPaste').disabled=!selSet.size||!ls.get('sdx-clip','')}}
+ $('multiBtn').classList.toggle('pri',selMode);
  const fxh=fxQ.map(padHtml).join('');$('fxbar').innerHTML=fxh;$('fxbar').hidden=!fxh;
  const LG_SVG={musica:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
   efecto:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/>',
@@ -1029,7 +1082,7 @@ async function applyPackage(pk){
   await saveMeta();
   const have=new Set((await DB.keys('blob'))||[]),need=Object.keys(pk.urls||{}).filter(k=>!have.has(k));let k=0;
   await fetchMany(need,async path=>{if(isGd(path))return fetchGd(path,pk.secret);const r=await fetch(pk.urls[path]);return r.ok?await r.blob():null},
-   async(path,b)=>{await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b))});k=need.length;
+   async(path,b)=>{await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b));sendState()});k=need.length;
   await loadUrls();
  }else await sync();
  if(pk.lista_id&&R.lists.some(l=>l.id===pk.lista_id)){cur=pk.lista_id;ls.set('sdx-list',cur)}
@@ -1102,7 +1155,7 @@ function sendState(force){
   lists:[{id:'local',nome:T('local')},...R.lists.map(l=>({id:l.id,nome:l.nome}))],
   e:E.map(x=>x.sep?{id:x.id,sep:x.sep,g:grpOf(x),tt:x.tit||''}:{id:x.id,n:dispName(x),t:x.tipo,c:corOf(x),g:grpOf(x),b:!!x.bucle,d:x.dur||0,tg:tagsOf(x),ch:itemOf(x).encadea?1:0,im:x.img?1:0,ok:urlOf(x)?1:0}),
   v:[...voices.values()].map(v=>({id:v.s.id,p:posOf(v),d:durOf(v),buf:v.kind==='buf',lo:!!v.loopOn&&v.kind==='buf',ls:v.ls||0,le:v.le||0,st:!!v.stopping})),
-  vol:+$('vol').value,duck,lv:{musica:layerVol.musica,fondo:layerVol.fondo},fadeS
+  vol:+$('vol').value,duck,lv:{musica:layerVol.musica,fondo:layerVol.fondo},fadeS,au:ctx&&ctx.state==='running'?1:0
  });
 }
 async function sendThumbs(){
@@ -1113,7 +1166,7 @@ async function sendThumbs(){
 }
 function applyState(st){
  RC.state=st;pendId=null;
- ctrlE=(st.e||[]).map(x=>x.sep?{id:x.id,sep:x.sep,tit:x.tt||null,ctrl:true,_it:{grupo:x.g}}:{id:x.id,nome:x.n,tipo:x.t,bucle:x.b,dur:x.d,tags:x.tg||[],ctrl:true,_it:{cor:x.c,grupo:x.g,encadea:x.ch?'1':null}});
+ ctrlE=(st.e||[]).map(x=>x.sep?{id:x.id,sep:x.sep,tit:x.tt||null,ctrl:true,_it:{grupo:x.g}}:{id:x.id,nome:x.n,tipo:x.t,bucle:x.b,dur:x.d,tags:x.tg||[],ctrl:true,_ok:x.ok,_it:{cor:x.c,grupo:x.g,encadea:x.ch?'1':null}});
  const by=new Map(ctrlE.map(x=>[x.id,x]));
  voices.clear();
  for(const v of st.v||[]){const s0=by.get(v.id);if(!s0)continue;voices.set(v.id,{virt:true,s:s0,kind:v.buf?'buf':'el',p0:v.p,rt:performance.now(),dur:v.d,loopOn:v.lo,ls:v.ls,le:v.le,stopping:v.st})}
@@ -1142,7 +1195,9 @@ function drawRC(){
  if(!RC){bar.className='';$('unlock').classList.remove('on');return}
  let ok=false,bad=false,txt,btn;
  if(RC.role==='player'){ok=Date.now()-RC.peer<12000;txt=T(ok?'rcLinked':'rcWaiting',{c:RC.code});if(!ctx||ctx.state!=='running')txt+=' · '+T('tapToStart');btn='⚙'}
- else{ok=!!RC.state&&Date.now()-RC.last<9000;txt=RC.st!=='SUBSCRIBED'?T('rcConnecting'):T(ok?'rcCtrlOn':'rcNoResp',{c:RC.code});bad=RC.st==='SUBSCRIBED'&&!ok;btn='⚙'}
+ else{ok=!!RC.state&&Date.now()-RC.last<9000;txt=RC.st!=='SUBSCRIBED'?T('rcConnecting'):T(ok?'rcCtrlOn':'rcNoResp',{c:RC.code});bad=RC.st==='SUBSCRIBED'&&!ok;btn='⚙';
+  if(ok){const ss=ctrlE.filter(x=>!x.sep),h=ss.filter(x=>x._ok!==0).length;txt+=' · '+(h<ss.length?'⬇ ':'✓ ')+T('rcFiles',{a:h,b:ss.length});
+   if(RC.state.au===0){txt+=' · ⚠ '+T('rcNoAudio');ok=false;bad=true}else if(h<ss.length){ok=false}}}
  bar.className='on '+(ok?'ok':bad?'bad':'');
  $('rcTxt').textContent=txt;$('rcBtn').textContent=btn;
  $('unlock').classList.toggle('on',RC.role==='player'&&(!ctx||ctx.state!=='running'));
@@ -1256,7 +1311,7 @@ function openCfg(){
   :`${user?`<label class="l">${esc(T('salaCreate'))}</label><p class="hint">${esc(T('salaCreateHint'))}</p><div class="drow"><button class="hb pri" id="rcNew">${esc(T('salaCreate'))}</button></div>`:''}
    <label class="l" for="rcc">${esc(T('salaEnter'))}</label><p class="hint">${esc(T('salaEnterHint'))}</p>
    <div class="rcin"><input type="text" id="rcc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="hb pri" id="rcGo" style="flex:none">${esc(T('salaJoin'))}</button></div>`;
- const fxHtml=`<label class="tog"><input type="checkbox" id="fxFix"${ls.get('sdx-fxfix','1')==='1'?' checked':''}> ${esc(T('fxFix'))}</label>`;
+ const fxHtml=`<label class="tog"><input type="checkbox" id="fxFix"${ls.get('sdx-fxfix','1')==='1'?' checked':''}> ${esc(T('fxFix'))}</label>`+(user?`<label class="tog"><input type="checkbox" id="compF"${ls.get('sdx-comp','1')==='1'?' checked':''}> ${esc(T('comp'))}</label>`:'');
  const coHtml=user?`<label class="tog"><input type="checkbox" id="ctrlOnly"${ls.get('sdx-ctrlonly','')==='1'?' checked':''}> ${esc(T('ctrlOnly'))}</label>`:'';
  openSheet(`<h3>${esc(T('settings'))}</h3>
   <label class="l">${esc(T('theme'))}</label>${seg('thSeg',[['auto','thAuto'],['light','thLight'],['dark','thDark']],theme)}
@@ -1280,6 +1335,7 @@ function openCfg(){
   const lk=$('rcLink');if(lk)lk.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#sala-'+RC.code);lk.textContent=T('copied')}catch(e){}};
   const nw=$('rcNew');if(nw)nw.onclick=async()=>{const c=await createSala();if(c)openCfg()};
   $('fxFix').onchange=e=>{ls.set('sdx-fxfix',e.target.checked?'1':'0');render()};
+  const cf=$('compF');if(cf)cf.onchange=e=>ls.set('sdx-comp',e.target.checked?'1':'0');
   const co=$('ctrlOnly');if(co)co.onchange=e=>{ls.set('sdx-ctrlonly',e.target.checked?'1':'')};
   const off=$('rcOff');if(off)off.onclick=()=>{leaveRC();closeSheet()};
   const go=$('rcGo');if(go)go.onclick=async()=>{const c=$('rcc').value.trim();if(!/^[A-Za-z0-9]{6}$/.test(c))return;go.disabled=true;const ok=await enterSala(c);go.disabled=false;if(ok)closeSheet()};
@@ -1299,6 +1355,7 @@ function openLib(){
   <p class="hint">${esc(T('driveHint'))}</p>
   <input type="text" id="drvU" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" autocapitalize="none" spellcheck="false">
   <label class="chk" style="border:0"><input type="checkbox" id="drvAll"><span>${esc(T('driveAll'))}</span></label>
+  <label class="chk" style="border:0"><input type="checkbox" id="drvMig" checked><span>${esc(T('migrar'))}</span></label>
   <div class="drow" style="margin-top:4px"><button class="hb pri" id="drvGo">${esc(T('driveGo'))}</button><button class="hb" id="drvRef">↻ ${esc(T('driveRef'))}</button></div>
   <div id="drvRes"></div></details>
  ${all.length?`<p class="hint">${esc(T('repHint'))}</p>
@@ -1334,9 +1391,9 @@ function openLib(){
    go.disabled=false;$('drvRef').disabled=false;
    if(r.error||!r.data){let msg=r.error?.message||'?';try{const j=await r.error.context.json();msg=j.error||msg}catch(x){}res.innerHTML=`<p class="hint" style="color:var(--stop)">${esc(T('err')+msg)}</p>`;return}
    const d=r.data,ls2=d.cartafoles||[d];
-   res.innerHTML=ls2.map(x=>`<p class="hint">${esc(x.erro?(x.cartafol+': '+x.erro):T('driveDone',{c:x.cartafol||'Drive',t:x.total,n:x.novos}))}</p>`).join('');
+   res.innerHTML=ls2.map(x=>`<p class="hint">${esc(x.erro?(x.cartafol+': '+x.erro):T('driveDone',{c:x.cartafol||'Drive',t:x.total,n:x.novos})+(x.migrados?' · '+T('migrated',{n:x.migrados}):''))}</p>`).join('');
    await sync();changed();setTimeout(openLib,900)};
-  go.onclick=()=>{const u=$('drvU').value.trim();if(u)callDrive({url:u,lista_id:$('drvAll').checked?cur:null})};
+  go.onclick=()=>{const u=$('drvU').value.trim();if(u)callDrive({url:u,lista_id:$('drvAll').checked?cur:null,migrar:$('drvMig').checked})};
   $('drvRef').onclick=()=>callDrive({refresh:true});
  });
 }
@@ -1375,6 +1432,7 @@ function openSound(s){
   <div class="er"><label for="stg">${esc(T('tags'))}</label><input type="text" id="stg" value="${esc(tagsOf(s).join(', '))}" autocomplete="off" placeholder="${esc(T('tagsHint'))}"></div>
   <div class="er"><label for="sg">${esc(T('section'))}</label><input type="text" id="sg" list="sgl" autocomplete="off" value="${esc(grpOf(s))}"><datalist id="sgl">${[...new Set(listSounds().map(grpOf).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
   <div class="imgrow" style="margin-top:8px"><img id="simg" alt="" ${imgUrl(s)?`src="${esc(imgUrl(s))}"`:'hidden'}><button class="hb" id="spick">${esc(T('pickImg'))}</button><button class="hb" id="srmi" ${imgUrl(s)?'':'hidden'}>${esc(T('rmImg'))}</button><input type="file" id="sfile" accept="image/*" hidden></div>
+  <div class="drow"><button class="hb" id="scp">${esc(T('copySet'))}</button><button class="hb" id="spt"${ls.get('sdx-clip','')?'':' disabled'}>${esc(T('pasteSet'))}</button></div>
   <div class="drow"><button class="hb" id="sup">${esc(T('up'))}</button><button class="hb" id="sdn">${esc(T('down'))}</button></div>
   <div class="drow">${s.local?'':`<button class="hb del" id="srm">${esc(T('remove'))}</button>`}<button class="hb del" id="sdel">${esc(T('delAll'))}</button></div>
  </div>`,()=>{
@@ -1417,6 +1475,7 @@ function openSound(s){
    setMk(selMk,tAt(e),true)};
   cv.onpointerup=cv.onpointercancel=()=>{if(wd){wd=null;restartPrev();render()}};
   $('sup').onclick=()=>move(s,-1);$('sdn').onclick=()=>move(s,1);
+  $('scp').onclick=()=>{copySet(s);$('spt').disabled=false};$('spt').onclick=()=>{pasteSet(s);fillSound();render();status(T('pasted',{n:1}))};
   const rm=$('srm');if(rm)rm.onclick=()=>removeFromList(s);
   $('sdel').onclick=e=>{if(!delArm){delArm=1;e.target.textContent=T('sure');return}deleteSound(s)};
   fillSound();loadWave();
@@ -1544,6 +1603,40 @@ function endDrag(){
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 // barra fixa de efectos: os toques van ao mesmo manexador ca a grella
 $('fxbar').onclick=e=>$('grid').onclick(e);
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+$('q').oninput=e=>{qF=nrm(e.target.value.trim());render()};
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('grid').querySelector('.pad');if(b)b.click()}else if(e.key==='Escape'){e.target.value='';qF='';render();e.target.blur()}};
+$('nextBtn').onclick=()=>{const s=listAll().find(x=>x.id===$('nextBtn').dataset.id);if(!s)return;
+ const pv=lastSeq&&voices.get(lastSeq);if(pv&&!pv.stopping&&lastSeq!==s.id){if(remote())rcSend('cmd',{a:'st',id:lastSeq});else stopV(pv,outT(pv.s))}
+ if(!voices.get(s.id))tap(s)};
+// ---------- selección múltiple ----------
+$('multiBtn').onclick=()=>{selMode=!selMode;selSet.clear();render()};
+$('editBtn').addEventListener('click',()=>{if(!edit){selMode=false;selSet.clear()}});
+$('selOk').onclick=()=>{selMode=false;selSet.clear();render()};
+const selList=()=>listSounds().filter(x=>selSet.has(x.id));
+$('selRm').onclick=async()=>{const L=selList();if(!L.length)return;
+ if(isLocal()){for(const x of L)await deleteSound(x);selSet.clear();render();return}
+ if(!canNet())return status(T('needNet'),true);const sn=snap(),ids=L.map(x=>x.id);
+ const r=await sb.from('sdx_lista_sons').delete().eq('lista_id',cur).in('son_id',ids);if(r.error)return status(T('err')+r.error.message,true);
+ R.items=R.items.filter(x=>!(x.lista_id===cur&&ids.includes(x.son_id)));selSet.clear();saveMeta();render();changed();showUndo(T('removedN',{n:ids.length}),sn)};
+$('selPaste').onclick=()=>{const L=selList();L.forEach(pasteSet);status(T('pasted',{n:L.length}));render()};
+$('selChg').onclick=()=>{const L=selList();if(!L.length)return;let ty='',co=null;
+ openSheet(`<h3>${esc(T('selT',{n:L.length}))}</h3>
+  <label class="l">${esc(T('typeL'))}</label><div class="seg" id="mty"><button class="sel" data-t="">${esc(T('keep'))}</button>${TYPES.map(k=>`<button class="t-${k}" data-t="${k}">${esc(T(k))}</button>`).join('')}</div>
+  <label class="l">${esc(T('color'))}</label><div class="sw" id="mco"><button class="tp sel" data-k="keep">${esc(T('keep'))}</button><button class="tp" data-c="">${esc(T('typeColor'))}</button>${COLS.map(c=>`<button style="--k:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div>
+  <label class="l" for="mgr">${esc(T('section'))}</label><input type="text" id="mgr" list="mgl" autocomplete="off" placeholder="${esc(T('keep'))}"><datalist id="mgl">${[...new Set(listSounds().map(grpOf).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+  <div class="drow"><button class="hb pri" id="mok">${esc(T('applyB'))}</button><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
+  $('mty').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ty=b.dataset.t;$('mty').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))};
+  $('mco').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.k==='keep'?null:b.dataset.c;$('mco').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))};
+  $('mok').onclick=()=>{const g=$('mgr').value.trim();
+   for(const x of L){if(ty&&x.tipo!==ty){x.tipo=ty;markSave(x)}if(co!==null){itemOf(x).cor=co||null;markItem(x)}if(g){itemOf(x).grupo=g;markItem(x)}}
+   if(g){const all=listAll(),firstI=Math.min(...L.map(x=>all.indexOf(x))),rest=all.filter(x=>!L.includes(x));rest.splice(Math.min(firstI,rest.length),0,...L);applyOrder(rest)}
+   closeSheet();render();changed()};
+ })};
+// ---------- copiar / pegar axustes ----------
+function copySet(s){ls.set('sdx-clip',JSON.stringify({vol:s.vol,fi:+s.fi||0,fo:+s.fo||0,tipo:s.tipo,cor:corOf(s)||null}));status(T('copied'))}
+function pasteSet(s){let c;try{c=JSON.parse(ls.get('sdx-clip',''))}catch(e){return}if(!c)return;
+ s.vol=c.vol??s.vol;s.fi=c.fi;s.fo=c.fo;if(c.tipo)s.tipo=c.tipo;markSave(s);itemOf(s).cor=c.cor||null;markItem(s);try{setLiveVol(s)}catch(e){}}
 {const ft=document.querySelector('footer'),setFh=()=>document.body.style.setProperty('--fh',ft.offsetHeight+'px');setFh();try{new ResizeObserver(setFh).observe(ft)}catch(e){addEventListener('resize',setFh)}}
 async function removeFromList(s){
  if(!canNet())return status(T('needNet'),true);const sn=snap();
@@ -1577,7 +1670,7 @@ $('strips').oninput=e=>{const ly=e.target.dataset.ly;if(!ly)return;setLayer(ly,+
 $('listBtn').onclick=openLists;$('cfgBtn').onclick=openCfg;
 const drawLock=()=>{document.body.classList.toggle('locked',locked);$('lockBtn').textContent=locked?'🔒':'🔓';$('lockBtn').classList.toggle('on',locked);if(locked)edit=false};
 $('rcBtn').onclick=()=>{if(RC)openCfg()};
-$('unlock').onclick=()=>{ac();if(ctx)ctx.resume().then(()=>{drawRC()}).catch(()=>{});setTimeout(drawRC,200)};
+$('unlock').onclick=()=>{ac();if(ctx)ctx.resume().then(()=>{drawRC();sendState(true)}).catch(()=>{});setTimeout(drawRC,200)};
 $('lockBtn').onclick=()=>{locked=!locked;ls.set('sdx-lock',locked?'1':'0');drawLock();render();status(locked?T('locked'):'')};
 $('tags').onclick=e=>{const b=e.target.closest('[data-tag]');if(!b)return;tagF=b.dataset.tag===tagF?'':b.dataset.tag;render()};
 $('editBtn').onclick=()=>{edit=!edit;render()};
