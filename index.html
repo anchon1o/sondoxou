@@ -340,6 +340,25 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:16px 0 4px}
 #toast.on{display:flex}
 #toast button{height:40px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font-weight:700;padding:0 14px}
 .help{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+
+/* --- o que soa, fixo arriba e compacto --- */
+#strips{position:sticky;top:var(--hh,58px);z-index:3;background:var(--bg);padding:6px 10px;gap:4px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+#strips:has(.idle){padding:4px 10px;border-bottom:0}
+#strips .idle{margin:0;padding:5px 10px;font-size:15px;border-radius:9px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm rs st" "sc sc ly";align-items:center;gap:0 6px;padding:4px 5px 2px 10px;border-radius:10px}
+.strip .nm{grid-area:nm;flex-direction:row;align-items:baseline;gap:8px;min-width:0;flex:none}
+.strip .nm b{font-size:17px;min-width:0}
+.strip .nm small{flex:none;font-size:12px}
+.strip button{height:34px;min-width:40px;border-radius:9px;padding:0 8px}
+.strip button[data-a=st]{grid-area:st}
+.strip button.rs{grid-area:rs;font-size:13px}
+.strip .scrub{grid-area:sc;order:0;height:26px;margin:0;align-self:center}
+.strip .scrub::before{top:11px}.strip .scrub .lp{top:7px}.strip .scrub .pf{top:11px}.strip .scrub .ph{top:4px;width:18px;height:18px;margin-left:-9px}
+.strip input[data-ly]{grid-area:ly;order:0;width:78px}
+/* --- efectos: unha fila que se despraza cara aos lados --- */
+.fxbar{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:5px}
+.fxbar .pad.t-efecto{flex:0 0 84px;scroll-snap-align:start}
+@media(min-width:600px){.fxbar .pad.t-efecto{flex-basis:110px}}
 </style>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Desfacer</button></div>
 <div id="drop" aria-hidden="true"><div><span id="dropT">Solta aquí os sons</span><small id="dropS"></small></div></div>
@@ -1651,6 +1670,7 @@ function copySet(s){ls.set('sdx-clip',JSON.stringify({vol:s.vol,fi:+s.fi||0,fo:+
 function pasteSet(s){let c;try{c=JSON.parse(ls.get('sdx-clip',''))}catch(e){return}if(!c)return;
  s.vol=c.vol??s.vol;s.fi=c.fi;s.fo=c.fo;if(c.tipo)s.tipo=c.tipo;markSave(s);itemOf(s).cor=c.cor||null;markItem(s);try{setLiveVol(s)}catch(e){}}
 {const ft=document.querySelector('footer'),setFh=()=>document.body.style.setProperty('--fh',ft.offsetHeight+'px');setFh();try{new ResizeObserver(setFh).observe(ft)}catch(e){addEventListener('resize',setFh)}}
+{const hd=document.querySelector('header'),setHh=()=>document.body.style.setProperty('--hh',hd.offsetHeight+'px');setHh();try{new ResizeObserver(setHh).observe(hd)}catch(e){addEventListener('resize',setHh)}}
 async function removeFromList(s){
  if(!canNet())return status(T('needNet'),true);const sn=snap();
  const r=await sb.from('sdx_lista_sons').delete().eq('lista_id',cur).eq('son_id',s.id);if(r.error)return status(T('err')+r.error.message,true);
