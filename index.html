@@ -134,6 +134,7 @@ main{padding:10px 10px 150px}
 .editing .gap .hd,.editing .brk .hd{display:grid}
 .editing .pad .hd{display:grid}
 .pad.on .hd{color:#fff;background:transparent}
+.editing .pad .hd{z-index:3}
 .it.dragging{z-index:9;box-shadow:0 12px 30px #0005;pointer-events:none;transition:none}
 .it.over-b{box-shadow:inset 5px 0 0 var(--ink)}
 .it.over-a{box-shadow:inset -5px 0 0 var(--ink)}
@@ -903,6 +904,7 @@ function label(s){
 }
 const visibleSounds=()=>listSounds().filter(s=>!tagF||tagsOf(s).includes(tagF));
 function render(){
+ if(window.__dragOn){window.__rp=1;return}
  if(remote())edit=false;
  document.body.classList.toggle('editing',edit);
  document.body.classList.toggle('remote',remote());
@@ -1498,19 +1500,30 @@ function move(s,dir){const L=listAll(),i=L.indexOf(s),j=i+dir;if(j<0||j>=L.lengt
 let drag=null,noClick=false;
 $('grid').addEventListener('pointerdown',e=>{
  const h=e.target.closest('.hd');if(!edit||!h)return;const pad=h.closest('.it');e.preventDefault();
- drag={pad,id:pad.dataset.id,x0:e.clientX,y0:e.clientY,sy:scrollY,tgt:null,after:false};pad.classList.add('dragging');
+ drag={pad,id:pad.dataset.id,x0:e.clientX,y0:e.clientY,sy:scrollY,tgt:null,after:false,cx:e.clientX,cy:e.clientY};pad.classList.add('dragging');window.__dragOn=true;
  try{h.setPointerCapture(e.pointerId)}catch(x){}
+ requestAnimationFrame(dragLoop);
 });
-addEventListener('pointermove',e=>{
- if(!drag)return;e.preventDefault();
- if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-150)scrollBy(0,12);
- drag.pad.style.transform=`translate(${e.clientX-drag.x0}px,${e.clientY-drag.y0+scrollY-drag.sy}px)`;
+function dragPos(){
+ const d=drag;d.pad.style.transform=`translate(${d.cx-d.x0}px,${d.cy-d.y0+scrollY-d.sy}px)`;
  document.querySelectorAll('.over-a,.over-b').forEach(x=>x.classList.remove('over-a','over-b'));
- const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('.it');
- if(t&&t!==drag.pad){const r=t.getBoundingClientRect();drag.after=e.clientX>r.left+r.width/2;drag.tgt=t.dataset.id;t.classList.add(drag.after?'over-a':'over-b')}else drag.tgt=null;
+ const el=document.elementFromPoint(d.cx,d.cy),t=el&&el.closest('#grid .it');
+ if(t&&t!==d.pad){const r=t.getBoundingClientRect();d.after=t.classList.contains('brk')?d.cy>r.top+r.height/2:d.cx>r.left+r.width/2;d.tgt=t.dataset.id;t.classList.add(d.after?'over-a':'over-b')}
+}
+function dragLoop(){
+ if(!drag)return;
+ // desprazamento automático: mantén o dedo preto do borde de arriba ou de abaixo
+ const top=($('strips').getBoundingClientRect().bottom||0)+50,bot=(document.querySelector('footer')?.getBoundingClientRect().top||innerHeight)-50;
+ let v=0;if(drag.cy<top)v=-Math.min(22,(top-drag.cy)/3+4);else if(drag.cy>bot)v=Math.min(22,(drag.cy-bot)/3+4);
+ if(v){const y0=scrollY;scrollBy(0,v);if(scrollY!==y0)dragPos()}
+ requestAnimationFrame(dragLoop);
+}
+addEventListener('pointermove',e=>{
+ if(!drag)return;e.preventDefault();drag.cx=e.clientX;drag.cy=e.clientY;dragPos();
 },{passive:false});
 function endDrag(){
- if(!drag)return;const d=drag;drag=null;noClick=true;setTimeout(()=>noClick=false,80);
+ if(!drag)return;const d=drag;drag=null;window.__dragOn=false;window.__rp=0;noClick=true;setTimeout(()=>noClick=false,80);
+ document.querySelectorAll('.over-a,.over-b').forEach(x=>x.classList.remove('over-a','over-b'));
  if(!d.tgt){render();return}
  const L=listAll(),m=L.find(s=>s.id===d.id),t=L.find(s=>s.id===d.tgt);if(!m||!t){render();return}
  const sn=snap();const arr=L.filter(s=>s!==m);arr.splice(arr.indexOf(t)+(d.after?1:0),0,m);
