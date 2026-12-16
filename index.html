@@ -81,7 +81,13 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-i
 <div id="strips"></div>
 
 <style>
-main{padding:10px 10px 150px}
+main{padding:10px 10px calc(var(--fh,140px) + 14px)}
+.fxbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px;max-height:110px;overflow-y:auto;overscroll-behavior:contain;padding:1px 1px 3px;border-bottom:1px solid var(--line)}
+.fxbar .pad.t-efecto{grid-column:auto;min-height:0;height:50px;aspect-ratio:auto;padding:2px 4px}
+.fxbar .pad.hasem .em{font-size:24px}.fxbar .pad.hasem .em.solo{font-size:30px}
+.fxbar .pad.hasimg{height:50px}
+.fxbar .pad .hd,.fxbar .pad .k{display:none}
+@media(min-width:600px){.fxbar{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 #editBar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .editing #editBar{display:flex}
 .grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:6px;--sp:8;--se:6}
@@ -193,6 +199,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--ink)}
 .remote #vu{display:none}
 </style>
 <footer>
+  <div id="fxbar" class="fxbar" hidden></div>
   <div class="row"><label for="vol" data-i="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="1"><div id="vu" aria-hidden="true"><i></i></div></div>
   <div class="row"><button class="big" id="fadeBtn" data-i="fade">Fundido</button><button id="secBtn">3 s</button><button id="duckBtn" data-i="duck">Baixar</button><button class="big" id="stopBtn" data-i="stop">PARAR TODO</button></div>
 </footer>
@@ -531,6 +538,8 @@ const TX11={
  ca:{tSound:'So',tCut:'Retall i bucle',tMore:'Més',sepTit:'Títol del separador',sepTitHint:'Per exemple: «Entrada», «1a part», «Escena final». Deixa\'l buit perquè no es vegi.',editTit:'Toca per posar-hi títol'},
  eu:{tSound:'Soinua',tCut:'Moztu eta begizta',tMore:'Gehiago',sepTit:'Bereizlearen izenburua',sepTitHint:'Adibidez: «Sarrera», «1. zatia», «Azken eszena». Utzi hutsik ez ikusteko.',editTit:'Ukitu izenburua jartzeko'}
 };for(const k in TX11)Object.assign(TX[k],TX11[k]);
+const TX12={gl:{fxFix:'Efectos sempre á vista nunha barra fixa abaixo'},es:{fxFix:'Efectos siempre a la vista en una barra fija abajo'},ca:{fxFix:'Efectes sempre a la vista en una barra fixa a baix'},eu:{fxFix:'Efektuak beti ikusgai, beheko barra finko batean'}};
+for(const k in TX12)Object.assign(TX[k],TX12[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -927,17 +936,18 @@ function render(){
  const VS=visibleSounds(),keyIdx=new Map(VS.slice(0,KEYS.length).map((x,i)=>[x.id,KEYS[i]]));
  document.body.classList.toggle('haskeys',fine.matches);
  $('keysHint').hidden=!fine.matches||!L.length||edit;$('keysHint').textContent=T('keysHint');
- let prevG,html='';
+ const padHtml=s=>{const v=voices.get(s.id);const im=imgUrl(s),ky=keyIdx.get(s.id),chn=itemOf(s).encadea;return `<button class="it pad t-${s.tipo}${im?' hasimg':(s.tipo==='efecto'&&emojiOf(dispName(s))?' hasem':'')}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${cueSid===s.id?' cueing':''}${pendId===s.id&&remote()?' pend':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}" aria-label="${esc(dispName(s)+' · '+T(s.tipo))}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span>${ky?`<kbd class="k">${ky}</kbd>`:''}${label(s)}<small><span>${ICON[s.tipo]||''}${s.bucle?' ↻':''}${chn?' →':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(effDur(s)):''}</span></small></button>`};
+ let prevG,html='';const fxOn=!edit&&ls.get('sdx-fxfix','1')==='1',fxQ=[];
  for(const s of E){
+  if(fxOn&&!s.sep&&s.tipo==='efecto'){fxQ.push(s);continue}
   if(tagF&&(s.sep||!tagsOf(s).includes(tagF)))continue;
   const g=grpOf(s);
   if(g!==prevG){if(g)html+=`<div class="sec">${esc(g)}</div>`;else if(prevG!==undefined)html+='<div class="sec">&nbsp;</div>';prevG=g}
   if(s.sep){const tt=s.tit||'';html+=`<div class="it ${s.sep==='salto'?'brk':'gap'}${tt?' hast':''}" data-id="${esc(s.id)}"><span class="hd" aria-hidden="true">⠿</span><span class="lb">${esc(T(s.sep))}${tt?`: <b>${esc(tt)}</b>`:` · <i>${esc(T('editTit'))}</i>`}</span>${tt?(s.sep==='salto'?`<span class="sepT">${esc(tt)}</span>`:`<span class="gt">${esc(tt)}</span>`):''}<button class="dx" data-del="${esc(s.id)}" aria-label="${esc(T('delAll'))}">✕</button></div>`;continue}
-  const v=voices.get(s.id);
-  const im=imgUrl(s),ky=keyIdx.get(s.id),chn=itemOf(s).encadea;
-  html+=`<button class="it pad t-${s.tipo}${im?' hasimg':(s.tipo==='efecto'&&emojiOf(dispName(s))?' hasem':'')}${v&&!v.stopping?' on':''}${v&&v.stopping?' stopping':''}${waiting.has(s.id)?' wait':''}${cueSid===s.id?' cueing':''}${pendId===s.id&&remote()?' pend':''}${urlOf(s)?'':' miss'}"${styleOf(s)} data-id="${esc(s.id)}" aria-label="${esc(dispName(s)+' · '+T(s.tipo))}"><span class="fill"></span><span class="hd" aria-hidden="true">⠿</span>${ky?`<kbd class="k">${ky}</kbd>`:''}${label(s)}<small><span>${ICON[s.tipo]||''}${s.bucle?' ↻':''}${chn?' →':''}${waiting.has(s.id)?' …':''}</span><span>${s.dur?fmt(effDur(s)):''}</span></small></button>`;
+  html+=padHtml(s);
  }
  $('grid').innerHTML=html;
+ const fxh=fxQ.map(padHtml).join('');$('fxbar').innerHTML=fxh;$('fxbar').hidden=!fxh;
  const LG_SVG={musica:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
   efecto:'<rect x="1.5" y="1.5" width="27" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/>',
   fondo:'<path d="M2 3q3-2.4 6.5 0t6.5 0 6.5 0 6.5 0M2 15q3-2.4 6.5 0t6.5 0 6.5 0 6.5 0M2 3q-2.4 3 0 6t0 6M28 3q-2.4 3 0 6t0 6" fill="none" stroke="currentColor" stroke-width="2"/>'};
@@ -962,7 +972,7 @@ setInterval(engineTick,100);
 function tick(){
  voices.forEach(v=>{
   const p=posOf(v),d=durOf(v);
-  const pb=$('grid').querySelector(`[data-id="${CSS.escape(v.s.id)}"]`),pad=pb&&pb.querySelector('.fill');if(pad&&d)pad.style.width=Math.min(100,p/d*100)+'%';
+  const pb=document.querySelector(`#grid [data-id="${CSS.escape(v.s.id)}"],#fxbar [data-id="${CSS.escape(v.s.id)}"]`),pad=pb&&pb.querySelector('.fill');if(pad&&d)pad.style.width=Math.min(100,p/d*100)+'%';
   const rt=pb&&pb.querySelector('small span:last-child');
   if(rt&&d){const te=v.virt?d:trimPts(v.s,d)[1];rt.textContent=v.loopOn&&(v.kind==='buf'||v.virt)?'↻':'-'+fmt(Math.max(0,te-p))}
   const st=$('strips').querySelector(`[data-id="${CSS.escape(v.s.id)}"] [data-t]`);
@@ -1246,10 +1256,11 @@ function openCfg(){
   :`${user?`<label class="l">${esc(T('salaCreate'))}</label><p class="hint">${esc(T('salaCreateHint'))}</p><div class="drow"><button class="hb pri" id="rcNew">${esc(T('salaCreate'))}</button></div>`:''}
    <label class="l" for="rcc">${esc(T('salaEnter'))}</label><p class="hint">${esc(T('salaEnterHint'))}</p>
    <div class="rcin"><input type="text" id="rcc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="hb pri" id="rcGo" style="flex:none">${esc(T('salaJoin'))}</button></div>`;
+ const fxHtml=`<label class="tog"><input type="checkbox" id="fxFix"${ls.get('sdx-fxfix','1')==='1'?' checked':''}> ${esc(T('fxFix'))}</label>`;
  const coHtml=user?`<label class="tog"><input type="checkbox" id="ctrlOnly"${ls.get('sdx-ctrlonly','')==='1'?' checked':''}> ${esc(T('ctrlOnly'))}</label>`:'';
  openSheet(`<h3>${esc(T('settings'))}</h3>
   <label class="l">${esc(T('theme'))}</label>${seg('thSeg',[['auto','thAuto'],['light','thLight'],['dark','thDark']],theme)}
-  <label class="l">${esc(T('btnStyle'))}</label>${seg('stSeg',[['out','stOut'],['fill','stFill']],bstyle)}
+  <label class="l">${esc(T('btnStyle'))}</label>${seg('stSeg',[['out','stOut'],['fill','stFill']],bstyle)}${fxHtml}
   <label class="l">${esc(T('size'))}</label>${seg('szSeg',[['s','sizeS'],['m','sizeM'],['l','sizeL']],bsize)}
   <div class="drow"><button class="hb" id="helpBtn">${esc(T('help'))}</button><button class="hb" id="logBtn">${esc(T('log'))}</button></div>
   ${sinkOK&&!remote()?`<hr><h3>${esc(T('outputs'))}</h3><p class="hint">${esc(T('outHint'))}</p><div class="drow"><button class="hb" id="outFind">${esc(T('outFind'))}</button></div><div id="outSel"></div>`:''}
@@ -1268,6 +1279,7 @@ function openCfg(){
   $('stSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;bstyle=b.dataset.v;ls.set('sdx-bstyle',bstyle);applyLook();openCfg()};
   const lk=$('rcLink');if(lk)lk.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#sala-'+RC.code);lk.textContent=T('copied')}catch(e){}};
   const nw=$('rcNew');if(nw)nw.onclick=async()=>{const c=await createSala();if(c)openCfg()};
+  $('fxFix').onchange=e=>{ls.set('sdx-fxfix',e.target.checked?'1':'0');render()};
   const co=$('ctrlOnly');if(co)co.onchange=e=>{ls.set('sdx-ctrlonly',e.target.checked?'1':'')};
   const off=$('rcOff');if(off)off.onclick=()=>{leaveRC();closeSheet()};
   const go=$('rcGo');if(go)go.onclick=async()=>{const c=$('rcc').value.trim();if(!/^[A-Za-z0-9]{6}$/.test(c))return;go.disabled=true;const ok=await enterSala(c);go.disabled=false;if(ok)closeSheet()};
@@ -1530,6 +1542,9 @@ function endDrag(){
  itemOf(m).grupo=itemOf(t).grupo||null;applyOrder(arr);showUndo(T('moved'),sn);
 }
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+// barra fixa de efectos: os toques van ao mesmo manexador ca a grella
+$('fxbar').onclick=e=>$('grid').onclick(e);
+{const ft=document.querySelector('footer'),setFh=()=>document.body.style.setProperty('--fh',ft.offsetHeight+'px');setFh();try{new ResizeObserver(setFh).observe(ft)}catch(e){addEventListener('resize',setFh)}}
 async function removeFromList(s){
  if(!canNet())return status(T('needNet'),true);const sn=snap();
  const r=await sb.from('sdx_lista_sons').delete().eq('lista_id',cur).eq('son_id',s.id);if(r.error)return status(T('err')+r.error.message,true);
