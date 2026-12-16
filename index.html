@@ -1079,21 +1079,34 @@ async function applyPackage(pk){
   const keep=new Map(R.sons.map(x=>[x.id,x]));
   R={lists:pk.data.lists||[],sons:(pk.data.sons||[]).map(r=>Object.assign(keep.get(r.id)||{},fromRow(r))),items:pk.data.items||[],
    seps:(pk.data.seps||[]).map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo,tit:r.titulo||null})),sala:true};
-  await saveMeta();
-  const have=new Set((await DB.keys('blob'))||[]),need=Object.keys(pk.urls||{}).filter(k=>!have.has(k));let k=0;
-  await fetchMany(need,async path=>{if(isGd(path))return fetchGd(path,pk.secret);const r=await fetch(pk.urls[path]);return r.ok?await r.blob():null},
-   async(path,b)=>{await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b));sendState()});k=need.length;
-  await loadUrls();
+  await saveMeta();await loadUrls();
+  salaPk=pk;
  }else await sync();
  if(pk.lista_id&&R.lists.some(l=>l.id===pk.lista_id)){cur=pk.lista_id;ls.set('sdx-list',cur)}
  bufs.clear();render();baseStatus();predecode();
+ if(!user)dlSalaList();
+}
+// A pantalla da sala só descarga a lista que se está a usar, en orde (primeiro as primeiras pistas).
+// As outras listas descárganse cando o mando cambia a elas. O xa descargado queda gardado no dispositivo.
+let salaPk=null,salaDl=null;
+function dlSalaList(){
+ const pk=salaPk;if(!pk||!pk.urls)return;
+ const run=async()=>{
+  const have=new Set((await DB.keys('blob'))||[]);
+  const want=[];for(const x of listSounds()){for(const k of [keyOf(x),x.img])if(k&&pk.urls[k]&&!have.has(k)&&!want.includes(k))want.push(k)}
+  if(!want.length){baseStatus();sendState(true);return}
+  await fetchMany(want,async path=>{if(isGd(path))return fetchGd(path,pk.secret);const r=await fetch(pk.urls[path]);return r.ok?await r.blob():null},
+   async(path,b)=>{await DB.put('blob',b,path);urls.set(path,URL.createObjectURL(b));render();sendState()});
+  baseStatus();sendState(true);predecode();
+ };
+ salaDl=(salaDl||Promise.resolve()).then(run,run);
 }
 async function enterSala(code){
  if(!sb)return status(T('rcNeedNet'),true);
  status(T('salaLoading'),false,true);
  let pk;try{pk=await callSala({code:code.trim().toUpperCase()})}catch(e){status(T('salaBad'),true);return false}
  ls.set('sdx-sala',JSON.stringify({secret:pk.secret,code:pk.code}));ls.set('sdx-rctrl','');
- await applyPackage(pk);startPlayer(pk.secret,pk.code);status(T('synced'));return true;
+ await applyPackage(pk);startPlayer(pk.secret,pk.code);return true;
 }
 async function salaRefresh(){
  const sa=JSON.parse(ls.get('sdx-sala','null')||'null');if(!sa||!navigator.onLine)return;
@@ -1186,7 +1199,7 @@ function doCmd(c){
   case 'vol':setVol(+c.v);break;
   case 'lv':if(c.ly==='musica'||c.ly==='fondo')setLayer(c.ly,+c.v);break;
   case 'fs':setFade(+c.v);break;
-  case 'list':if(c.id==='local'||R.lists.some(l=>l.id===c.id)){cur=c.id;ls.set('sdx-list',cur);bufs.clear();render();baseStatus();predecode();sendThumbs()}break;
+  case 'list':if(c.id==='local'||R.lists.some(l=>l.id===c.id)){cur=c.id;ls.set('sdx-list',cur);bufs.clear();render();baseStatus();predecode();sendThumbs();if(!user)dlSalaList()}break;
  }
  sendState();
 }
