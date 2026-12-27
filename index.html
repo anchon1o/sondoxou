@@ -974,13 +974,22 @@ async function startSyncChan(){
  syncCh.subscribe();
 }
 function changed(){clearTimeout(chgT);chgT=setTimeout(()=>{try{syncCh&&syncCh.send({type:'broadcast',event:'changed',payload:{}})}catch(e){}if(RC&&RC.role==='ctrl')rcSend('refresh',{})},700)}
+// Conta única de Cagando: entra na conta de Son do show que teña unida. As contas novas non teñen espazo na nube.
+const cagLib=()=>new Promise((si,non)=>{if(window.Cagando)return si(window.Cagando);const s=document.createElement('script');s.src='https://cagar.vercel.app/conta.js';s.onload=()=>window.Cagando?si(window.Cagando):non(new Error('conta.js'));s.onerror=()=>non(new Error('conta.js'));document.head.appendChild(s)});
+const CAGN={gl:'O teu carné non ten ningunha conta de Son do show unida. Podes usar a lista deste dispositivo.',es:'Tu carné no tiene ninguna cuenta de Son do show unida. Puedes usar la lista de este dispositivo.',ca:'El teu carnet no té cap compte de Son do show unit. Pots fer servir la llista d’aquest dispositiu.',eu:'Zure txartelak ez du Son do show konturik lotuta. Gailu honetako zerrenda erabil dezakezu.'};
+function cagVolta(){cagLib().then(C=>C.volta('sondoxou',async r=>{
+ if(r&&r.ok&&!r.antiga)return status(CAGN[(document.documentElement.lang||'gl').slice(0,2)]||CAGN.gl,true);
+ const {data,error}=r&&r.access_token?await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token}):{error:1};
+ if(error)return status(T('badLogin'),true);
+ entrou(data.user);render()})).catch(()=>status(T('needNet'),true))}
+function entrou(u){if(syncCh&&!ownerOk(u)){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}
+ checkOwner(u);user=u;startSyncChan();resumeRC();sync()}
 async function login(u,p){
  if(!sb){status(T('needNet'),true);return false}
  const email=u.includes('@')?u.trim():u.trim().toLowerCase()+DOM;
  const {data,error}=await sb.auth.signInWithPassword({email,password:p});
  if(error){status(T('badLogin'),true);return false}
- if(syncCh&&!ownerOk(data.user)){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}
- checkOwner(data.user);user=data.user;startSyncChan();resumeRC();sync();return true;
+ entrou(data.user);return true;
 }
 async function pushDirty(){
  for(const id of [...dirty]){const s=R.sons.find(x=>x.id===id);if(!s){dirty.delete(id);continue}
@@ -1477,7 +1486,7 @@ function openCfg(){
   <p class="hint">${esc(T('space'))}</p>`:`<p class="hint">${esc(T('noSession'))}</p>
   <form id="lf"><label class="l" for="lu">${esc(T('user'))}</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false">
   <label class="l" for="lp">${esc(T('pass'))}</label><input type="password" id="lp" autocomplete="current-password">
-  <div class="drow"><button class="hb pri">${esc(T('login'))}</button></div></form>`}
+  <div class="drow"><button class="hb pri">${esc(T('login'))}</button><button class="hb" type="button" id="cagBtn">Cagando</button></div></form>`}
   <div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
   $('logBtn').onclick=openLog;$('helpBtn').onclick=openHelp;
   const of=$('outFind');if(of){of.onclick=()=>drawOuts(true);if(mainOut||cueOut)drawOuts(false)}
@@ -1498,6 +1507,7 @@ function openCfg(){
   const co=$('ctrlOnly');if(co)co.onchange=e=>{ls.set('sdx-ctrlonly',e.target.checked?'1':'')};
   const off=$('rcOff');if(off)off.onclick=()=>{leaveRC();closeSheet()};
   const go=$('rcGo');if(go)go.onclick=async()=>{const c=$('rcc').value.trim();if(!/^[A-Za-z0-9]{6}$/.test(c))return;go.disabled=true;const ok=await enterSala(c);go.disabled=false;if(ok)closeSheet()};
+  const cg=$('cagBtn');if(cg)cg.onclick=()=>cagLib().then(C=>C.entrar('sondoxou')).catch(()=>status(T('needNet'),true));
   const f=$('lf');if(f)f.onsubmit=async e=>{e.preventDefault();if(await login($('lu').value,$('lp').value)){closeSheet();render()}};
   const sy=$('syBtn');if(sy)sy.onclick=()=>{closeSheet();sync()};
   const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;resetAcc();closeSheet();render();drawRC()};
@@ -2002,6 +2012,7 @@ applyLook();drawLock();applyLang();drawSec();
  if(!isLocal()&&!curListObj()&&R.lists.length){cur=R.lists[0].id}
  await loadUrls();render();baseStatus();
  const boot=()=>{initSB();if(!sb)return;
+  if(location.hash.includes('cag_codigo='))return cagVolta();
   const h=(location.hash.match(/^#sala-([A-Za-z0-9]{6})$/)||[])[1];
   if(h){history.replaceState(null,'',location.pathname);enterSala(h)}else if(ls.get('sdx-sala',''))resumeRC()};
  if(window.supabase)boot();else addEventListener('load',boot);
