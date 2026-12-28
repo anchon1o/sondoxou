@@ -612,6 +612,12 @@ const TX16={gl:{pgAlways:'Sempre á man',pgSet:'Ver as seccións como páxinas (
  ca:{pgAlways:'Sempre a mà',pgSet:'Veure les seccions com a pàgines (Drama, Comèdia…): es passen amb les pestanyes o lliscant'},
  eu:{pgAlways:'Beti eskura',pgSet:'Ikusi atalak orri gisa (Drama, Komedia…): fitxekin edo irristatuz pasatzen dira'}};
 for(const k in TX16)Object.assign(TX[k],TX16[k]);
+const TX17={
+ gl:{addDrive:'Engadir de Drive',onlyDrive:'Esta conta garda os audios no teu Google Drive: méteos nun cartafol e pega aquí a ligazón.',noImg:'As fotos só se gardan na lista deste dispositivo.',spaceD:'Os audios están no teu Google Drive. Aquí gárdanse só as listas e os axustes. Cada dispositivo descárgaos para soar sen internet.',driveSteps:'1. En Drive, crea un cartafol e mete dentro os audios.|2. Toca «Compartir» e escolle «Calquera persoa coa ligazón».|3. Copia a ligazón do cartafol e pégaa aquí.'},
+ es:{addDrive:'Añadir de Drive',onlyDrive:'Esta cuenta guarda los audios en tu Google Drive: mételos en una carpeta y pega aquí el enlace.',noImg:'Las fotos solo se guardan en la lista de este dispositivo.',spaceD:'Los audios están en tu Google Drive. Aquí se guardan solo las listas y los ajustes. Cada dispositivo los descarga para sonar sin internet.',driveSteps:'1. En Drive, crea una carpeta y mete dentro los audios.|2. Toca «Compartir» y elige «Cualquier persona con el enlace».|3. Copia el enlace de la carpeta y pégalo aquí.'},
+ ca:{addDrive:'Afegir de Drive',onlyDrive:'Aquest compte desa els àudios al teu Google Drive: posa\'ls en una carpeta i enganxa aquí l\'enllaç.',noImg:'Les fotos només es desen a la llista d\'aquest dispositiu.',spaceD:'Els àudios són al teu Google Drive. Aquí només es desen les llistes i els ajustos. Cada dispositiu els baixa per sonar sense internet.',driveSteps:'1. A Drive, crea una carpeta i posa-hi els àudios.|2. Toca «Comparteix» i tria «Qualsevol persona amb l\'enllaç».|3. Copia l\'enllaç de la carpeta i enganxa\'l aquí.'},
+ eu:{addDrive:'Drivetik gehitu',onlyDrive:'Kontu honek zure Google Driven gordetzen ditu audioak: sartu karpeta batean eta itsatsi hemen esteka.',noImg:'Argazkiak gailu honetako zerrendan bakarrik gordetzen dira.',spaceD:'Audioak zure Google Driven daude. Hemen zerrendak eta ezarpenak bakarrik gordetzen dira. Gailu bakoitzak deskargatzen ditu internetik gabe jotzeko.',driveSteps:'1. Driven, sortu karpeta bat eta sartu audioak barruan.|2. Sakatu «Partekatu» eta aukeratu «Esteka duen edonork».|3. Kopiatu karpetaren esteka eta itsatsi hemen.'}
+};for(const k in TX17)Object.assign(TX[k],TX17[k]);
 const COLS=['#2f5bff','#0e9f8a','#ff4d6d','#f59e0b','#8b5cf6','#ec4899','#16a34a','#0ea5e9','#ea580c','#64748b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -864,6 +870,9 @@ function initSB(){
  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?.user||null;render()});
 }
 const canNet=()=>sb&&user&&navigator.onLine;
+// Só as contas con sdx_contas.sube poden gardar audios en Supabase; as demais enlazan o seu Drive (o servidor tamén o impide).
+let sube=ls.get('sdx-sube','1')==='1';
+const soDrive=()=>!!user&&!sube&&!isLocal();
 // Sons enlazados de Drive (ruta "gd:<id>"): descárganse directamente de Drive; se falla, a través do servidor (sdx-drive).
 const isGd=r=>typeof r==='string'&&r.startsWith('gd:');
 const gdUrl=id=>'https://drive.usercontent.google.com/download?id='+encodeURIComponent(id)+'&export=download&confirm=t';
@@ -962,7 +971,7 @@ async function fixDurs(){
 }
 // Cada conta ten as súas listas: se no dispositivo hai datos doutra conta, bórranse (os audios gardados quedan, pero non se ven).
 function ownerOk(u){if(!u)return true;const o=R.owner||(R.lists.length?(R.sala?'sala':'outracousa'+DOM):'');return !o||o===u.id||o===u.email}
-function resetAcc(){R={lists:[],sons:[],items:[],seps:[]};dirty.clear();saveDirty();dirtyI.clear();saveDirtyI();dirtyS.clear();delS.clear();saveDirtyS();
+function resetAcc(){sube=true;ls.set('sdx-sube','1');R={lists:[],sons:[],items:[],seps:[]};dirty.clear();saveDirty();dirtyI.clear();saveDirtyI();dirtyS.clear();delS.clear();saveDirtyS();
  mkey='';ls.set('sdx-mkey','');if(!isLocal()){cur='local';ls.set('sdx-list',cur)}saveMeta();bufs.clear();render()}
 function checkOwner(u){if(u&&!ownerOk(u))resetAcc()}
 let syncCh=null,chgT=null,resyncT=null;
@@ -974,16 +983,16 @@ async function startSyncChan(){
  syncCh.subscribe();
 }
 function changed(){clearTimeout(chgT);chgT=setTimeout(()=>{try{syncCh&&syncCh.send({type:'broadcast',event:'changed',payload:{}})}catch(e){}if(RC&&RC.role==='ctrl')rcSend('refresh',{})},700)}
-// Conta única de Cagando: entra na conta de Son do show que teña unida. As contas novas non teñen espazo na nube.
+// Conta única de Cagando: entra na conta de Son do show que teña unida; se non ten, estrea unha que garda os audios no seu Drive.
 const cagLib=()=>new Promise((si,non)=>{if(window.Cagando)return si(window.Cagando);const s=document.createElement('script');s.src='https://cagar.vercel.app/conta.js';s.onload=()=>window.Cagando?si(window.Cagando):non(new Error('conta.js'));s.onerror=()=>non(new Error('conta.js'));document.head.appendChild(s)});
-const CAGN={gl:'O teu carné non ten ningunha conta de Son do show unida. Podes usar a lista deste dispositivo.',es:'Tu carné no tiene ninguna cuenta de Son do show unida. Puedes usar la lista de este dispositivo.',ca:'El teu carnet no té cap compte de Son do show unit. Pots fer servir la llista d’aquest dispositiu.',eu:'Zure txartelak ez du Son do show konturik lotuta. Gailu honetako zerrenda erabil dezakezu.'};
+const cagNome=c=>/@contas\.cagar\.vercel\.app$/.test(c||'')?(ls.get('cag-nome','')||'Cagando'):(c||'');
 function cagVolta(){cagLib().then(C=>C.volta('sondoxou',async r=>{
- if(r&&r.ok&&!r.antiga)return status(CAGN[(document.documentElement.lang||'gl').slice(0,2)]||CAGN.gl,true);
  const {data,error}=r&&r.access_token?await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token}):{error:1};
  if(error)return status(T('badLogin'),true);
- entrou(data.user);render()})).catch(()=>status(T('needNet'),true))}
+ checkOwner(data.user);if(!r.antiga){sube=false;ls.set('sdx-sube','0')}
+ await entrou(data.user);render();if(soDrive()&&!R.sons.length)openLib(true)})).catch(()=>status(T('needNet'),true))}
 function entrou(u){if(syncCh&&!ownerOk(u)){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}
- checkOwner(u);user=u;startSyncChan();resumeRC();sync()}
+ checkOwner(u);user=u;startSyncChan();resumeRC();return sync()}
 async function login(u,p){
  if(!sb){status(T('needNet'),true);return false}
  const email=u.includes('@')?u.trim():u.trim().toLowerCase()+DOM;
@@ -1001,7 +1010,8 @@ async function sync(){
  if(!canNet()||syncing)return;syncing=true;status(T('syncing'),false,true);
  try{
   await pushDirty();
-  const [l,s,i,sp]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*'),sb.from('sdx_seps').select('*')]);
+  const [l,s,i,sp,co]=await Promise.all([sb.from('sdx_listas').select('*').order('creado'),sb.from('sdx_sons').select('*'),sb.from('sdx_lista_sons').select('*'),sb.from('sdx_seps').select('*'),sb.from('sdx_contas').select('sube').eq('id',user.id).maybeSingle()]);
+  if(co.data){sube=co.data.sube!==false;ls.set('sdx-sube',sube?'1':'0')}
   const er=l.error||s.error||i.error||sp.error;if(er)throw er;
   const keep=new Map(R.sons.map(x=>[x.id,x])),prevR=new Map(R.sons.map(x=>[x.id,x.ruta]));
   R={lists:l.data,sons:s.data.map(r=>{const o=keep.get(r.id);if(o&&dirty.has(r.id))return o;return Object.assign(o||{},fromRow(r))}),items:i.data,seps:sp.data.map(r=>({id:r.id,sep:r.tipo,lista_id:r.lista_id,orde:r.orde,grupo:r.grupo,tit:r.titulo||null})),owner:user.id};
@@ -1064,6 +1074,7 @@ async function addFiles(list){
   return;
  }
  if(!canNet()){status(T('needNet'),true);return}
+ if(soDrive()){openLib();return status(T('onlyDrive'),true)}
  let k=0,ord=listSounds().length;
  for(const f of fs){k++;
   const nome0=cleanName(f.name),u0=URL.createObjectURL(f),dur=await getDur(u0);
@@ -1106,7 +1117,7 @@ function render(){
  const canEdit=!remote()&&!locked&&(isLocal()||!!user);
  $('editBtn').style.display=canEdit?'':'none';if(!canEdit)edit=false;
  $('editBtn').textContent=edit?T('done'):T('edit');$('editBtn').classList.toggle('on',edit);
- $('libBtn').style.display=isLocal()?'none':'';$('linkBtn').style.display=!isLocal()&&user?'':'none';drawCue();
+ $('libBtn').style.display=isLocal()?'none':'';$('linkBtn').style.display=!isLocal()&&user?'':'none';{const a=soDrive()?'addDrive':'add',e=$('addBtn').querySelector('span');if(e.dataset.i!==a){e.dataset.i=a}e.textContent=T(a);$('dirBtn').style.display=soDrive()?'none':''}drawCue();
  const needLogin=!remote()&&!isLocal()&&!lo&&!user;
  $('empty').style.display=E.length?'none':'';
  $('emptyT').textContent=remote()?T('remote'):needLogin?T('lists'):T('emptyT');
@@ -1481,9 +1492,9 @@ function openCfg(){
   <div class="drow"><button class="hb" id="helpBtn">${esc(T('help'))}</button><button class="hb" id="logBtn">${esc(T('log'))}</button></div>
   ${sinkOK&&!remote()?`<hr><h3>${esc(T('outputs'))}</h3><p class="hint">${esc(T('outHint'))}</p><div class="drow"><button class="hb" id="outFind">${esc(T('outFind'))}</button></div><div id="outSel"></div>`:''}
   <hr><h3>${esc(T('remote'))}</h3>${rcHtml}${coHtml}<p class="hint">${esc(T('rcNeedNet'))}</p>
-  <hr>${user?`<p>${esc(T('session',{u:(user.email||'').replace(DOM,'')}))}</p>
+  <hr>${user?`<p>${esc(T('session',{u:cagNome(user.email).replace(DOM,'')}))}</p>
   <div class="drow"><button class="hb pri" id="syBtn">${esc(T('syncNow'))}</button><button class="hb" id="loBtn">${esc(T('logout'))}</button></div>
-  <p class="hint">${esc(T('space'))}</p>`:`<p class="hint">${esc(T('noSession'))}</p>
+  <p class="hint">${esc(T(sube?'space':'spaceD'))}</p>`:`<p class="hint">${esc(T('noSession'))}</p>
   <form id="lf"><label class="l" for="lu">${esc(T('user'))}</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false">
   <label class="l" for="lp">${esc(T('pass'))}</label><input type="password" id="lp" autocomplete="current-password">
   <div class="drow"><button class="hb pri">${esc(T('login'))}</button><button class="hb" type="button" id="cagBtn">Cagando</button></div></form>`}
@@ -1537,21 +1548,21 @@ async function exportZip(btn){
   while(used.has(nm.toLowerCase()))nm=base+' '+(i++)+'.'+ext;used.add(nm.toLowerCase());files.push({name:nm,blob:b})}
  const z=await makeZip(files),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=((curListObj()?.nome)||'audios').replace(/[\\/:*?"<>|]+/g,'-')+'.zip';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);btn.disabled=false;baseStatus()}
-function openLib(){
+function openLib(abre){
  if(isLocal()||!user){openSheet(`<h3>${esc(T('lib'))}</h3><p class="hint">${esc(T('chooseCloud'))}</p><div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`);return}
  const inL=new Set(R.items.filter(i=>i.lista_id===cur).map(i=>i.son_id));
  const cats=[...new Set(R.sons.flatMap(tagsOf))].sort((x,y)=>x.localeCompare(y));
  const all=[...R.sons].sort((x,y)=>((tagsOf(x)[0]||'~').localeCompare(tagsOf(y)[0]||'~'))||x.nome.localeCompare(y.nome));
  let cat='';
  openSheet(`<h3>${esc(T('repT'))}</h3>
- <details id="drv"${R.sons.length?'':' open'}><summary class="hb" style="display:inline-flex;align-items:center">🔗 ${esc(T('driveB'))}</summary>
-  <p class="hint">${esc(T('driveHint'))}</p>
+ <details id="drv"${R.sons.length&&abre!==true?'':' open'}><summary class="hb" style="display:inline-flex;align-items:center">🔗 ${esc(T('driveB'))}</summary>
+  ${soDrive()?`<p class="hint" style="line-height:1.6">${T('driveSteps').split('|').map(esc).join('<br>')}</p>`:''}<p class="hint">${esc(T('driveHint'))}</p>
   <input type="text" id="drvU" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <label class="chk" style="border:0"><input type="checkbox" id="drvAll"><span>${esc(T('driveAll'))}</span></label>
-  <label class="chk" style="border:0"><input type="checkbox" id="drvMig" checked><span>${esc(T('migrar'))}</span></label>
+  <label class="chk" style="border:0"><input type="checkbox" id="drvAll"${soDrive()?' checked':''}><span>${esc(T('driveAll'))}</span></label>
+  <label class="chk" style="border:0"${sube?'':' hidden'}><input type="checkbox" id="drvMig"${sube?' checked':''}><span>${esc(T('migrar'))}</span></label>
   <div class="drow" style="margin-top:4px"><button class="hb pri" id="drvGo">${esc(T('driveGo'))}</button><button class="hb" id="drvRef">↻ ${esc(T('driveRef'))}</button></div>
   <div id="drvRes"></div>
-  <p class="hint" style="margin-top:10px">${esc(T('zipH'))}</p><div class="drow"><button class="hb" id="zipB">${esc(T('zipB'))}</button></div></details>
+  <div${sube?'':' hidden'}><p class="hint" style="margin-top:10px">${esc(T('zipH'))}</p><div class="drow"><button class="hb" id="zipB">${esc(T('zipB'))}</button></div></div></details>
  ${all.length?`<p class="hint">${esc(T('repHint'))}</p>
  ${cats.length?`<div class="tags" id="libC" style="margin-top:6px"><button data-c="" class="sel">${esc(T('all'))}</button>${cats.map(c=>`<button data-c="${esc(c)}">#${esc(c)}</button>`).join('')}</div>`:''}
  ${all.length>6?`<input type="text" id="libQ" placeholder="${esc(T('search'))}" autocomplete="off" style="margin-bottom:6px">`:''}
@@ -1710,6 +1721,7 @@ function silenceTrim(b){const st=16,m=mono(b,st),sr=b.sampleRate/st,th=0.01;let 
  return[Math.max(0,a/sr-0.05),Math.min(b.duration,e/sr+0.15)]}
 // foto cadrada: recórtase no centro e redúcese a 320 px
 async function setImage(s,f){
+ if(f&&!s.local&&soDrive())return status(T('noImg'),true);
  if(!f){
   if(s.img&&!s.local&&canNet())sb.storage.from(BUCKET).remove([s.img]);
   if(s.img)DB.del('blob',s.img);s.img=null;markSave(s);openSound(s);render();if(RC&&RC.role==='player'){RC.thumbs.delete(s.id);sendThumbs()}return}
@@ -1884,8 +1896,8 @@ $('unlock').onclick=()=>{ac();if(ctx)ctx.resume().then(()=>{drawRC();sendState(t
 $('lockBtn').onclick=()=>{locked=!locked;ls.set('sdx-lock',locked?'1':'0');drawLock();render();status(locked?T('locked'):'')};
 $('tags').onclick=e=>{const b=e.target.closest('[data-tag]');if(!b)return;tagF=b.dataset.tag===tagF?'':b.dataset.tag;render()};
 $('editBtn').onclick=()=>{edit=!edit;render()};
-$('addBtn').onclick=()=>$('file').click();
-$('emptyBtn').onclick=()=>{if(!isLocal()&&!user)openCfg();else $('file').click()};
+$('addBtn').onclick=()=>soDrive()?openLib(true):$('file').click();
+$('emptyBtn').onclick=()=>{if(!isLocal()&&!user)openCfg();else if(soDrive())openLib(true);else $('file').click()};
 $('libBtn').onclick=openLib;$('gapBtn').onclick=()=>addSep('oco');$('brkBtn').onclick=()=>addSep('salto');
 $('sortBtn').onclick=e=>{if(!sortArm){sortArm=1;e.target.textContent=T('sure');setTimeout(()=>{sortArm=0;e.target.textContent=T('sortType')},3000);return}sortArm=0;e.target.textContent=T('sortType');sortByType()};$('normBtn').onclick=normalizeAll;
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
