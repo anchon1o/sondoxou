@@ -194,7 +194,7 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
   <div class="modetabs"><button data-m="b" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></i><span data-i="mBot">Botoneira</span></button><button data-m="f" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></i><span data-i="mFol">Foley do público</span></button></div>
   <div class="fotop">
     <div class="foN" id="foN"><button data-n="12">12</button><button data-n="16">16</button></div>
-    <span class="fosp"></span>
+    <span class="fosp" id="foWho"></span>
     <button class="hb del" id="foClr"></button>
   </div>
   <p class="hint fohint" id="foHint"></p>
@@ -394,7 +394,7 @@ body.foley #main,body.foley #strips,body.foley #fxbar,body.foley #status,body.fo
 #foley{position:fixed;left:0;right:0;top:var(--hh,58px);bottom:var(--fh,130px);display:flex;flex-direction:column;gap:8px;padding:8px 10px;z-index:2;background:var(--bg)}
 #foley[hidden]{display:none}
 .fotop{display:flex;align-items:center;gap:8px;flex:none}
-.fosp{flex:1}
+.fosp{flex:1;min-width:0;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .fohint{flex:none;margin:0;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .foN{flex:none;display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.foN button{min-height:36px;min-width:52px;border:0;background:var(--bg);color:var(--ink);font-weight:800;font-size:16px}.foN button.sel{background:var(--ink);color:var(--bg)}
 #foClr{flex:none;height:38px;padding:0 12px}
@@ -702,7 +702,7 @@ const TXLAB={
  es:{foT:'Foley del público',foRerec:'Regrabar',foDel:'Borrar este',foPrev:'Escuchar',fkTrim:'Arrastra los bordes para recortar el sonido.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'Tono y volumen',fkColor:'Color',fkSpace:'Espacio',fkEnv:'Entrada y salida',fkSt:'Tono',fkFlt:'Filtro',fkDb:'Volumen',fkSat:'Saturación',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Tiempo del eco',fkEf:'Repeticiones',fkRw:'Reverb',fkRs:'Tamaño sala',fkAtk:'Entrada suave',fkRel:'Salida suave',fkLow:'graves',fkHigh:'agudos',pre_orig:'Tal cual',pre_monstro:'Monstruo',pre_trasno:'Duende',pre_radio:'Radio vieja',pre_telefono:'Teléfono',pre_robot:'Robot',pre_cova:'Cueva',pre_espazo:'Espacio',pre_lofi:'Lo-fi',pre_xigante:'Gigante',foHintE:'Toca un pad para abrir su laboratorio: recorte, tono, filtro, eco, reverb…'},
  ca:{foT:'Foley del públic',foRerec:'Regravar',foDel:'Esborrar aquest',foPrev:'Escoltar',fkTrim:'Arrossega les vores per retallar el so.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'To i volum',fkColor:'Color',fkSpace:'Espai',fkEnv:'Entrada i sortida',fkSt:'To',fkFlt:'Filtre',fkDb:'Volum',fkSat:'Saturació',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Temps de l\'eco',fkEf:'Repeticions',fkRw:'Reverb',fkRs:'Mida sala',fkAtk:'Entrada suau',fkRel:'Sortida suau',fkLow:'greus',fkHigh:'aguts',pre_orig:'Tal qual',pre_monstro:'Monstre',pre_trasno:'Follet',pre_radio:'Ràdio vella',pre_telefono:'Telèfon',pre_robot:'Robot',pre_cova:'Cova',pre_espazo:'Espai',pre_lofi:'Lo-fi',pre_xigante:'Gegant',foHintE:'Toca un pad per obrir-ne el laboratori: retall, to, filtre, eco, reverb…'},
  eu:{foT:'Publikoaren foleya',foRerec:'Berriro grabatu',foDel:'Ezabatu hau',foPrev:'Entzun',fkTrim:'Arrastatu ertzak soinua mozteko.',fkRev:'Atzekoz aurrera',fkLoop:'Begiztan',fkReset:'Jatorrizkoa',fkTone:'Tonua eta bolumena',fkColor:'Kolorea',fkSpace:'Espazioa',fkEnv:'Sarrera eta irteera',fkSt:'Tonua',fkFlt:'Iragazkia',fkDb:'Bolumena',fkSat:'Saturazioa',fkLofi:'Lo-fi',fkRobot:'Robota',fkEw:'Oihartzuna',fkEt:'Oihartzun-denbora',fkEf:'Errepikapenak',fkRw:'Erreberberazioa',fkRs:'Gelaren tamaina',fkAtk:'Sarrera leuna',fkRel:'Irteera leuna',fkLow:'baxuak',fkHigh:'altuak',pre_orig:'Dagoen bezala',pre_monstro:'Munstroa',pre_trasno:'Iratxoa',pre_radio:'Irrati zaharra',pre_telefono:'Telefonoa',pre_robot:'Robota',pre_cova:'Kobazuloa',pre_espazo:'Espazioa',pre_lofi:'Lo-fi',pre_xigante:'Erraldoia',foHintE:'Ukitu pad bat bere laborategia irekitzeko: moztu, tonua, iragazkia, oihartzuna…'}
-};TXLAB.gl.mBot='Botoneira';TXLAB.gl.mFol='Foley do público';TXLAB.es.mBot='Botonera';TXLAB.es.mFol='Foley del público';TXLAB.ca.mBot='Botonera';TXLAB.ca.mFol='Foley del públic';TXLAB.eu.mBot='Botoia';TXLAB.eu.mFol='Publikoaren foleya';
+};Object.assign(TXLAB.gl,{foWho:'Rexilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.es,{foWho:'Rejilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.ca,{foWho:'Graella de: {u}.',foNoAcc:'aquest aparell'});Object.assign(TXLAB.eu,{foWho:'Sareta: {u}.',foNoAcc:'gailu hau'});TXLAB.gl.mBot='Botoneira';TXLAB.gl.mFol='Foley do público';TXLAB.es.mBot='Botonera';TXLAB.es.mFol='Foley del público';TXLAB.ca.mBot='Botonera';TXLAB.ca.mFol='Foley del públic';TXLAB.eu.mBot='Botoia';TXLAB.eu.mFol='Publikoaren foleya';
 for(const k in TXLAB)Object.assign(TX[k],TXLAB[k]);
 const TX17={
  gl:{addDrive:'Engadir de Drive',onlyDrive:'Esta conta garda os audios no teu Google Drive: méteos nun cartafol e pega aquí a ligazón.',noImg:'As fotos só se gardan na lista deste dispositivo.',spaceD:'Os audios están no teu Google Drive. Aquí gárdanse só as listas e os axustes. Cada dispositivo descárgaos para soar sen internet.',driveSteps:'1. En Drive, crea un cartafol e mete dentro os audios.|2. Toca «Compartir» e escolle «Calquera persoa coa ligazón».|3. Copia a ligazón do cartafol e pégaa aquí.'},
@@ -959,8 +959,8 @@ function refineEnd(b,a,e){
 function initSB(){
  if(sb||!window.supabase)return;
  try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sdx-auth'}})}catch(e){return}
- sb.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user){checkOwner(user);startSyncChan();resumeRC();if(navigator.onLine)sync()}}).catch(()=>{});
- sb.auth.onAuthStateChange((ev,ses)=>{user=ses?.user||null;render()});
+ sb.auth.getSession().then(({data})=>{user=data.session?.user||null;if(FO.loaded&&FO.acct!==foAcct())foLoad();if(user){checkOwner(user);startSyncChan();resumeRC();if(navigator.onLine)sync()}}).catch(()=>{});
+ sb.auth.onAuthStateChange((ev,ses)=>{user=ses?.user||null;render();if(FO.loaded&&FO.acct!==foAcct())foLoad()});
 }
 const canNet=()=>sb&&user&&navigator.onLine;
 // Só as contas con sdx_contas.sube poden gardar audios en Supabase; as demais enlazan o seu Drive (o servidor tamén o impide).
@@ -1085,7 +1085,7 @@ function cagVolta(){cagLib().then(C=>C.volta('sondoxou',async r=>{
  checkOwner(data.user);if(!r.antiga){sube=false;ls.set('sdx-sube','0')}
  await entrou(data.user);render();if(soDrive()&&!R.sons.length)openLib(true)})).catch(()=>status(T('needNet'),true))}
 function entrou(u){if(syncCh&&!ownerOk(u)){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}
- checkOwner(u);user=u;startSyncChan();resumeRC();return sync()}
+ checkOwner(u);user=u;if(FO.loaded&&FO.acct!==foAcct())foLoad();startSyncChan();resumeRC();return sync()}
 async function login(u,p){
  if(!sb){status(T('needNet'),true);return false}
  const email=u.includes('@')?u.trim():u.trim().toLowerCase()+DOM;
@@ -1615,7 +1615,7 @@ function openCfg(){
   const cg=$('cagBtn');if(cg)cg.onclick=()=>cagLib().then(C=>C.entrar('sondoxou')).catch(()=>status(T('needNet'),true));
   const f=$('lf');if(f)f.onsubmit=async e=>{e.preventDefault();if(await login($('lu').value,$('lp').value)){closeSheet();render()}};
   const sy=$('syBtn');if(sy)sy.onclick=()=>{closeSheet();sync()};
-  const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;resetAcc();closeSheet();render();drawRC()};
+  const lo=$('loBtn');if(lo)lo.onclick=async()=>{if(RC&&RC.role==='ctrl')leaveRC();if(syncCh){try{sb.removeChannel(syncCh)}catch(e){}syncCh=null}try{await sb.auth.signOut()}catch(e){}user=null;if(FO.loaded)foLoad();resetAcc();closeSheet();render();drawRC()};
  });
 }
 // .zip sen compresión (os MP3 xa van comprimidos) cos audios do servidor desta lista, para subilos a Drive
@@ -2035,11 +2035,20 @@ $('fadeBtn').onclick=fadeAll;$('stopBtn').onclick=stopAll;
 // Todo queda só neste aparato (IndexedDB 'meta' → 'foley', 'blob' → 'foley:N'), sen rede.
 // =====================================================================
 async function foLoad(){
- const m=await DB.get('meta','foley');FO.pads=Array.isArray(m)?m:[];
- for(let i=0;i<16;i++){if(!FO.pads[i])continue;const d=await DB.get('blob','foley:'+i);if(d&&d.data){FO.raw[i]=d}else FO.pads[i]=null}
+ // cada conta ten a súa rexilla neste aparato (e "local" se non hai sesión)
+ const ac0=foAcct();if(FO.acct===ac0&&FO.loaded)return;foStopAll();FO.acct=ac0;FO.loaded=false;
+ FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.pk=[];FO.armed=-1;
+ let m=await DB.get('meta','foley:'+ac0);
+ if(!Array.isArray(m)){const old=await DB.get('meta','foley');if(Array.isArray(old)){ // pasar os sons vellos (sen conta) á conta actual
+   for(let i=0;i<16;i++){if(!old[i])continue;const d=await DB.get('blob','foley:'+i);if(d)await DB.put('blob',d,'foley:'+ac0+':'+i);await DB.del('blob','foley:'+i)}
+   await DB.put('meta',old,'foley:'+ac0);await DB.del('meta','foley');m=old}}
+ if(FO.acct!==ac0)return;FO.pads=Array.isArray(m)?m:[];
+ for(let i=0;i<16;i++){if(!FO.pads[i])continue;const d=await DB.get('blob',foK(i));if(d&&d.data){FO.raw[i]=d}else FO.pads[i]=null}
+ FO.loaded=true;
  if(FO.on)render();
 }
-const foSaveMeta=()=>DB.put('meta',FO.pads.map(x=>x||null),'foley');
+const foAcct=()=>user?.id||'local',foK=i=>'foley:'+(FO.acct||foAcct())+':'+i;
+const foSaveMeta=()=>DB.put('meta',FO.pads.map(x=>x||null),'foley:'+(FO.acct||foAcct()));
 function foSet(on,quiet){FO.on=!!on;ls.set('sdx-foley',FO.on?'1':'0');FO.edit=false;FO.armed=-1;if(!FO.on){foStopAll();foMicOff()}
  $('foley').hidden=!FO.on;document.body.classList.toggle('foley',FO.on);if(!quiet)render()}
 function foCols(){const land=innerWidth>innerHeight*1.05;return FO.n===16?4:(land?4:3)}
@@ -2057,6 +2066,7 @@ function foDraw(){
  $('foN').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===FO.n));
  $('foClr').textContent=T('foClr');$('foClr').disabled=!FO.pads.some(Boolean);
  $('foHint').textContent=FO.hint||(FO.edit?T('foHintE'):T('foHint'));
+ $('foWho').textContent=T('foWho',{u:user?(user.email||'').replace(/@.*/,''):T('foNoAcc')});
  const c=foCols(),r=Math.ceil(FO.n/c),g=$('foGrid');g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;
  let h='';
  for(let i=0;i<FO.n;i++){const p=FO.pads[i],on=FO.voices.has(i),rec=FO.rec&&FO.rec.i===i,arm=FO.armed===i,tg=p?foTags(p):[];
@@ -2113,7 +2123,7 @@ async function foRecStop(){
  const old=FO.pads[r.i];
  FO.pads[r.i]={label:old?.label||'',fx:old?.fx||{},dur:out.length/ctx.sampleRate,t0:0,t1:1};FO.pk&&(FO.pk[r.i]=null);
  FO.raw[r.i]={sr:ctx.sampleRate,data:out};FO.bufs[r.i]=null;FO.revs[r.i]=null;FO.armed=-1;
- await DB.put('blob',FO.raw[r.i],'foley:'+r.i);await foSaveMeta();
+ await DB.put('blob',FO.raw[r.i],foK(r.i));await foSaveMeta();
  FO.hint=T('foSaved',{n:r.i+1});foDraw();setTimeout(()=>{if(FO.hint===T('foSaved',{n:r.i+1})){FO.hint='';if(FO.on)foDraw()}},2500);
  foOpenPad(r.i,true);
 }
@@ -2201,7 +2211,7 @@ $('foGrid').addEventListener('contextmenu',e=>e.preventDefault());
 $('foN').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;FO.n=+b.dataset.n;ls.set('sdx-fo-n',String(FO.n));foDraw()};
 $('foClr').onclick=()=>{const n=FO.pads.filter(Boolean).length;if(!n)return;
  openSheet(`<h3>${esc(T('foClr'))}</h3><p>${esc(T('foClrQ',{n}))}</p><div class="drow"><button class="hb del" id="foClrOk">${esc(T('foClrOk'))}</button><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
-  $('foClrOk').onclick=async()=>{foStopAll();for(let i=0;i<16;i++){if(FO.pads[i])await DB.del('blob','foley:'+i)}FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.armed=-1;await foSaveMeta();closeSheet();foDraw()}})};
+  $('foClrOk').onclick=async()=>{foStopAll();for(let i=0;i<16;i++){if(FO.pads[i])await DB.del('blob',foK(i))}FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.armed=-1;await foSaveMeta();closeSheet();foDraw()}})};
 addEventListener('resize',()=>{if(FO.on)foDraw()});
 // ---------- laboratorio dun pad: onda con recorte, ton, filtro, saturación, lo-fi, robot, eco, reverb, envolvente ----------
 let foLab=null;
@@ -2232,7 +2242,7 @@ function foOpenPad(i,fresh){
   $('foPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const keep={rev:foFx(p).rev,loop:foFx(p).loop};p.fx=Object.assign({},FOPRE[b.dataset.p],keep);foSaveMeta();const was=FO.voices.has(i);closeSheet();foOpenPad(i);foDraw();foPlay(i,{loop:was})};
   $('foPv').onclick=()=>{FO.voices.has(i)?foStop(i):foPlay(i,{loop:true});foLabSync()};
   $('foRr').onclick=()=>{foStop(i);FO.armed=i;closeSheet();foDraw()};
-  $('foDl').onclick=async()=>{foStop(i);FO.pads[i]=null;FO.raw[i]=FO.bufs[i]=FO.revs[i]=null;await DB.del('blob','foley:'+i);await foSaveMeta();closeSheet();foDraw()};
+  $('foDl').onclick=async()=>{foStop(i);FO.pads[i]=null;FO.raw[i]=FO.bufs[i]=FO.revs[i]=null;await DB.del('blob',foK(i));await foSaveMeta();closeSheet();foDraw()};
   // recorte na onda: arrastrar o bordo máis próximo
   const cv=$('foWave');let drag=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
