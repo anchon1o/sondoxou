@@ -189,6 +189,15 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
   <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.opus" multiple hidden>
   <input type="file" id="dir" webkitdirectory multiple hidden>
 </main>
+<section id="foley" hidden>
+  <div class="fotop">
+    <div class="foN" id="foN"><button data-n="12">12</button><button data-n="16">16</button></div>
+    <span class="fosp"></span>
+    <button class="hb del" id="foClr"></button>
+  </div>
+  <p class="hint fohint" id="foHint"></p>
+  <div class="fogrid" id="foGrid"></div>
+</section>
 
 <style>
 footer{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
@@ -377,6 +386,36 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:16px 0 4px}
 #grid.slideL{animation:slL .18s ease-out}#grid.slideR{animation:slR .18s ease-out}
 html,body{overflow-x:hidden;overscroll-behavior-x:none}
 body:not(.editing) #grid{touch-action:pan-y}
+
+/* ---------- Foley do público ---------- */
+body.foley #main,body.foley #strips,body.foley #fxbar,body.foley #status,body.foley #rcbar,body.foley #selbar{display:none!important}
+#foley{position:fixed;left:0;right:0;top:var(--hh,58px);bottom:var(--fh,130px);display:flex;flex-direction:column;gap:8px;padding:8px 10px;z-index:2;background:var(--bg)}
+#foley[hidden]{display:none}
+.fotop{display:flex;align-items:center;gap:8px;flex:none}
+.fosp{flex:1}
+.fohint{flex:none;margin:0;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foN{flex:none;display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.foN button{min-height:36px;min-width:52px;border:0;background:var(--bg);color:var(--ink);font-weight:800;font-size:16px}.foN button.sel{background:var(--ink);color:var(--bg)}
+#foClr{flex:none;height:38px;padding:0 12px}
+.fogrid{flex:1;min-height:0;display:grid;gap:8px}
+.fpad{position:relative;min-width:0;min-height:0;border-radius:14px;border:2px dashed var(--line);background:var(--soft);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;overflow:hidden;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font:inherit;cursor:pointer}
+.fpad .fl{font:800 clamp(15px,4.6vw,26px)/1.05 "Barlow Condensed",sans-serif;text-align:center;overflow-wrap:anywhere;max-height:2.2em;overflow:hidden}
+.fpad .fs{font-size:11px;color:var(--mut)}
+.fpad .fn{position:absolute;top:4px;left:7px;font-size:11px;font-weight:700;color:var(--mut)}
+.fpad .fx{position:absolute;top:3px;right:6px;font-size:12px;letter-spacing:1px}
+.fpad.full{border:2px solid var(--ef);background:color-mix(in srgb,var(--ef) 14%,var(--bg))}
+.fpad.full .fl{color:var(--ink)}
+.fpad.on{background:var(--ef);color:#fff;border-color:var(--ef)}.fpad.on .fl,.fpad.on .fs,.fpad.on .fn{color:#fff}
+.fpad.armed{border:3px solid var(--stop);background:color-mix(in srgb,var(--stop) 10%,var(--bg))}
+.fpad.rec{background:var(--stop);border-color:var(--stop);color:#fff;animation:foBlink .8s steps(2,start) infinite}.fpad.rec .fl,.fpad.rec .fs,.fpad.rec .fn{color:#fff}
+.fpad.wait{opacity:.6}
+@keyframes foBlink{50%{background:#8f0f2e}}
+.fpad .lv{position:absolute;left:6px;right:6px;bottom:6px;height:8px;border-radius:4px;background:#0004;overflow:hidden;display:none}.fpad.rec .lv{display:block}
+.fpad .lv i{display:block;height:100%;width:0;background:#fff;transition:width .05s}
+body.foedit .fpad.full::after{content:'✎';position:absolute;bottom:4px;right:7px;font-size:14px;color:var(--mut)}
+.fochips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.fochips button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;color:var(--ink)}
+.fochips button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Desfacer</button></div>
 <div id="drop" aria-hidden="true"><div><span id="dropT">Solta aquí os sons</span><small id="dropS"></small></div></div>
@@ -384,6 +423,8 @@ body:not(.editing) #grid{touch-action:pan-y}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
 <script>
+const FO={on:false,n:12,pads:[],raw:[],bufs:[],revs:[],voices:new Map(),
+ edit:false,armed:-1,rec:null,mic:null,micT:0,ring:[],ringLen:0,hint:''};
 let PG={on:false,groups:[],pg:''};
 let lastSeq=null,qF='',selMode=false;const selSet=new Set();
 {
@@ -612,6 +653,12 @@ const TX16={gl:{pgAlways:'Sempre á man',pgSet:'Ver as seccións como páxinas (
  ca:{pgAlways:'Sempre a mà',pgSet:'Veure les seccions com a pàgines (Drama, Comèdia…): es passen amb les pestanyes o lliscant'},
  eu:{pgAlways:'Beti eskura',pgSet:'Ikusi atalak orri gisa (Drama, Komedia…): fitxekin edo irristatuz pasatzen dira'}};
 for(const k in TX16)Object.assign(TX[k],TX16[k]);
+const TXFO={
+ gl:{foT:'🎙 Foley do público',foHint:'Mantén premido un pad baleiro para gravar. Toca para lanzar; outra vez, para cortar.',foHintE:'Toca un pad para poñerlle nome, efectos, regravalo ou borralo.',foHold:'Mantén para gravar',foArmed:'Mantén para regravar',foRec:'Gravando…',foClr:'Borrar todo',foClrQ:'Borrar os {n} sons gravados? Non se pode desfacer.',foClrOk:'Si, borrar todo',foPad:'Pad {n}',foLabel:'Nome curto',foLabelPh:'porta, gota, explosión…',foRev:'⟲ Ao revés',foLow:'⬇ Máis grave',foHigh:'⬆ Máis agudo',foEcho:'◌ Eco',foPrev:'▶ Escoitar',foRerec:'⏺ Regravar',foDel:'🗑 Borrar este',foMicNo:'Non hai permiso para o micro. En Safari: Axustes › Safari › Micrófono › Permitir.',foMicWait:'Micro listo: volve manter premido o pad.',foShort:'Moi curto ou en silencio: volve probar.',foSaved:'Gardado no pad {n}',foLocal:'Os sons gárdanse só neste aparato e funcionan sen internet.'},
+ es:{foT:'🎙 Foley del público',foHint:'Mantén pulsado un pad vacío para grabar. Toca para lanzar; otra vez, para cortar.',foHintE:'Toca un pad para ponerle nombre, efectos, regrabarlo o borrarlo.',foHold:'Mantén para grabar',foArmed:'Mantén para regrabar',foRec:'Grabando…',foClr:'Borrar todo',foClrQ:'¿Borrar los {n} sonidos grabados? No se puede deshacer.',foClrOk:'Sí, borrar todo',foPad:'Pad {n}',foLabel:'Nombre corto',foLabelPh:'puerta, gota, explosión…',foRev:'⟲ Al revés',foLow:'⬇ Más grave',foHigh:'⬆ Más agudo',foEcho:'◌ Eco',foPrev:'▶ Escuchar',foRerec:'⏺ Regrabar',foDel:'🗑 Borrar este',foMicNo:'No hay permiso para el micro. En Safari: Ajustes › Safari › Micrófono › Permitir.',foMicWait:'Micro listo: vuelve a mantener pulsado el pad.',foShort:'Muy corto o en silencio: vuelve a probar.',foSaved:'Guardado en el pad {n}',foLocal:'Los sonidos se guardan solo en este aparato y funcionan sin internet.'},
+ ca:{foT:'🎙 Foley del públic',foHint:'Mantén premut un pad buit per gravar. Toca per llançar; un altre cop, per tallar.',foHintE:'Toca un pad per posar-li nom, efectes, regravar-lo o esborrar-lo.',foHold:'Mantén per gravar',foArmed:'Mantén per regravar',foRec:'Gravant…',foClr:'Esborrar-ho tot',foClrQ:'Esborrar els {n} sons gravats? No es pot desfer.',foClrOk:'Sí, esborrar-ho tot',foPad:'Pad {n}',foLabel:'Nom curt',foLabelPh:'porta, gota, explosió…',foRev:'⟲ Al revés',foLow:'⬇ Més greu',foHigh:'⬆ Més agut',foEcho:'◌ Eco',foPrev:'▶ Escoltar',foRerec:'⏺ Regravar',foDel:'🗑 Esborrar aquest',foMicNo:'No hi ha permís per al micro. A Safari: Configuració › Safari › Micròfon › Permetre.',foMicWait:'Micro a punt: torna a mantenir premut el pad.',foShort:'Massa curt o en silenci: torna-ho a provar.',foSaved:'Desat al pad {n}',foLocal:'Els sons es desen només en aquest aparell i funcionen sense internet.'},
+ eu:{foT:'🎙 Publikoaren foleya',foHint:'Eduki sakatuta pad huts bat grabatzeko. Ukitu jotzeko; berriro, mozteko.',foHintE:'Ukitu pad bat izena, efektuak jartzeko, berriro grabatzeko edo ezabatzeko.',foHold:'Eduki grabatzeko',foArmed:'Eduki berriro grabatzeko',foRec:'Grabatzen…',foClr:'Ezabatu dena',foClrQ:'Grabatutako {n} soinuak ezabatu? Ezin da desegin.',foClrOk:'Bai, ezabatu dena',foPad:'{n}. pada',foLabel:'Izen laburra',foLabelPh:'atea, tanta, leherketa…',foRev:'⟲ Atzekoz aurrera',foLow:'⬇ Baxuagoa',foHigh:'⬆ Altuagoa',foEcho:'◌ Oihartzuna',foPrev:'▶ Entzun',foRerec:'⏺ Berriro grabatu',foDel:'🗑 Ezabatu hau',foMicNo:'Ez dago mikrofonorako baimenik. Safarin: Ezarpenak › Safari › Mikrofonoa › Baimendu.',foMicWait:'Mikrofonoa prest: eduki berriro sakatuta pada.',foShort:'Laburregia edo isilik: saiatu berriro.',foSaved:'{n}. padean gordeta',foLocal:'Soinuak gailu honetan bakarrik gordetzen dira eta internetik gabe dabiltza.'}
+};for(const k in TXFO)Object.assign(TX[k],TXFO[k]);
 const TX17={
  gl:{addDrive:'Engadir de Drive',onlyDrive:'Esta conta garda os audios no teu Google Drive: méteos nun cartafol e pega aquí a ligazón.',noImg:'As fotos só se gardan na lista deste dispositivo.',spaceD:'Os audios están no teu Google Drive. Aquí gárdanse só as listas e os axustes. Cada dispositivo descárgaos para soar sen internet.',driveSteps:'1. En Drive, crea un cartafol e mete dentro os audios.|2. Toca «Compartir» e escolle «Calquera persoa coa ligazón».|3. Copia a ligazón do cartafol e pégaa aquí.'},
  es:{addDrive:'Añadir de Drive',onlyDrive:'Esta cuenta guarda los audios en tu Google Drive: mételos en una carpeta y pega aquí el enlace.',noImg:'Las fotos solo se guardan en la lista de este dispositivo.',spaceD:'Los audios están en tu Google Drive. Aquí se guardan solo las listas y los ajustes. Cada dispositivo los descarga para sonar sin internet.',driveSteps:'1. En Drive, crea una carpeta y mete dentro los audios.|2. Toca «Compartir» y elige «Cualquier persona con el enlace».|3. Copia el enlace de la carpeta y pégalo aquí.'},
@@ -625,6 +672,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(
 const fmtc=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(2)};
 const parseT=v=>{v=String(v).trim().replace(',','.');const p=v.split(':');const n=p.length>1?(+p[0])*60+(+p[1]):+p[0];return isFinite(n)?n:null};
 const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+FO.on=ls.get('sdx-foley','0')==='1';FO.n=ls.get('sdx-fo-n','12')==='16'?16:12;
 const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}};
 const TYPES=['musica','fondo','efecto'];
 let lang=ls.get('sdx-lang','gl');if(!TX[lang])lang='gl';
@@ -1109,6 +1157,7 @@ function label(s){
 const visibleSounds=()=>listSounds().filter(s=>!tagF||tagsOf(s).includes(tagF));
 function render(){
  if(window.__dragOn||window.__touchOn){window.__rp=1;return}
+ if(FO.on&&!remote()){foDraw();return}
  if(remote())edit=false;
  document.body.classList.toggle('editing',edit);
  document.body.classList.toggle('remote',remote());
@@ -1452,12 +1501,12 @@ function openLists(){
    body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;rcSend('cmd',{a:'list',id:b.dataset.l});closeSheet()}});
   return}
  const rows=[{id:'local',nome:T('local')},...R.lists];
- openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst">${rows.map(l=>{const n=l.id==='local'?LOC.filter(x=>!x.sep).length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
+ openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst"><button class="${FO.on?'sel':''}" data-l="__foley"><span>${esc(T('foT'))}</span><small>${FO.pads.filter(Boolean).length||''}</small></button>${rows.map(l=>{const n=l.id==='local'?LOC.filter(x=>!x.sep).length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
  ${user&&curListObj()?`<label class="l" for="rn">${esc(T('rename'))}</label><div class="drow" style="margin-top:0"><input type="text" id="rn" value="${esc(curListObj().nome)}" autocomplete="off"><button class="hb" id="rnBtn" style="flex:none">${esc(T('save'))}</button></div>`:''}
  ${user&&curListObj()?`<div class="drow"><button class="hb" id="dupBtn">${esc(T('dup'))}</button></div>`:''}
  ${user?`<label class="l" for="nl">${esc(T('newList'))}</label><div class="drow" style="margin-top:0"><input type="text" id="nl" autocomplete="off"><button class="hb pri" id="nlBtn" style="flex:none">${esc(T('create'))}</button></div>`:''}
  <div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
-  body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur=b.dataset.l;ls.set('sdx-list',cur);bufs.clear();closeSheet();render();baseStatus();predecode()};
+  body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l==='__foley'){closeSheet();foSet(true);return}foSet(false,true);cur=b.dataset.l;ls.set('sdx-list',cur);bufs.clear();closeSheet();render();baseStatus();predecode()};
   const rb=$('rnBtn');if(rb)rb.onclick=async()=>{const n=$('rn').value.trim(),lo=curListObj();if(!n||!lo)return;if(!canNet())return status(T('needNet'),true);
    const r=await sb.from('sdx_listas').update({nome:n}).eq('id',lo.id);if(r.error)return status(T('err')+r.error.message,true);
    lo.nome=n;saveMeta();closeSheet();render();changed()};
@@ -1895,7 +1944,7 @@ $('rcBtn').onclick=()=>{if(RC)openCfg()};
 $('unlock').onclick=()=>{ac();if(ctx)ctx.resume().then(()=>{drawRC();sendState(true)}).catch(()=>{});setTimeout(drawRC,200)};
 $('lockBtn').onclick=()=>{locked=!locked;ls.set('sdx-lock',locked?'1':'0');drawLock();render();status(locked?T('locked'):'')};
 $('tags').onclick=e=>{const b=e.target.closest('[data-tag]');if(!b)return;tagF=b.dataset.tag===tagF?'':b.dataset.tag;render()};
-$('editBtn').onclick=()=>{edit=!edit;render()};
+$('editBtn').onclick=()=>{if(FO.on&&!remote()){FO.edit=!FO.edit;FO.armed=-1;foDraw();return}edit=!edit;render()};
 $('addBtn').onclick=()=>soDrive()?openLib(true):$('file').click();
 $('emptyBtn').onclick=()=>{if(!isLocal()&&!user)openCfg();else if(soDrive())openLib(true);else $('file').click()};
 $('libBtn').onclick=openLib;$('gapBtn').onclick=()=>addSep('oco');$('brkBtn').onclick=()=>addSep('salto');
@@ -1927,7 +1976,7 @@ addEventListener('drop',async e=>{
  if(!n){status(T('noAudio'),true);return}
  addFiles(files);
 });
-function stopAll(){if(remote())return rcSend('cmd',{a:'stop'});if(!ctx)return;voices.forEach(v=>stopV(v,0.1))}
+function stopAll(){foStopAll();if(remote())return rcSend('cmd',{a:'stop'});if(!ctx)return;voices.forEach(v=>stopV(v,0.1))}
 function fadeAll(){if(remote())return rcSend('cmd',{a:'fade'});if(!ctx)return;voices.forEach(v=>{if(!v.stopping)stopV(v,fadeS)})}
 function applyMaster(){if(master)master.gain.setTargetAtTime(+$('vol').value*(duck?0.2:1),ctx.currentTime,0.12)}
 function setDuck(on){if(remote())return rcSend('cmd',{a:'duck',on});duck=on;applyMaster();$('duckBtn').classList.toggle('on',duck);sendState()}
@@ -1935,6 +1984,164 @@ function setVol(v){$('vol').value=v;if(remote())return rcSend('cmd',{a:'vol',v})
 function setLayer(ly,v){layerVol[ly]=v;ls.set('sdx-lv-'+ly,v);if(remote())return rcSend('cmd',{a:'lv',ly,v});if(LG[ly])LG[ly].gain.setTargetAtTime(v,ctx.currentTime,0.03);sendState()}
 $('vol').oninput=e=>setVol(+e.target.value);
 $('fadeBtn').onclick=fadeAll;$('stopBtn').onclick=stopAll;
+// =====================================================================
+// FOLEY DO PÚBLICO: o público fai sons ao micro, gárdanse nun pad e lánzanse na escena.
+// Todo queda só neste aparato (IndexedDB 'meta' → 'foley', 'blob' → 'foley:N'), sen rede.
+// =====================================================================
+async function foLoad(){
+ const m=await DB.get('meta','foley');FO.pads=Array.isArray(m)?m:[];
+ for(let i=0;i<16;i++){if(!FO.pads[i])continue;const d=await DB.get('blob','foley:'+i);if(d&&d.data){FO.raw[i]=d}else FO.pads[i]=null}
+ if(FO.on)render();
+}
+const foSaveMeta=()=>DB.put('meta',FO.pads.map(x=>x||null),'foley');
+function foSet(on,quiet){FO.on=!!on;ls.set('sdx-foley',FO.on?'1':'0');FO.edit=false;FO.armed=-1;if(!FO.on){foStopAll();foMicOff()}
+ $('foley').hidden=!FO.on;document.body.classList.toggle('foley',FO.on);if(!quiet)render()}
+function foCols(){const land=innerWidth>innerHeight*1.05;return FO.n===16?4:(land?4:3)}
+function foDraw(){
+ document.body.classList.toggle('foley',true);document.body.classList.toggle('foedit',FO.edit);document.body.classList.toggle('editing',false);
+ $('foley').hidden=false;$('listName').textContent=T('foT');$('editBtn').textContent=FO.edit?T('done'):T('edit');$('editBtn').classList.toggle('pri',FO.edit);
+ $('foN').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===FO.n));
+ $('foClr').textContent=T('foClr');$('foClr').disabled=!FO.pads.some(Boolean);
+ $('foHint').textContent=FO.hint||(FO.edit?T('foHintE'):T('foHint'));
+ const c=foCols(),r=Math.ceil(FO.n/c),g=$('foGrid');g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;
+ let h='';
+ for(let i=0;i<FO.n;i++){const p=FO.pads[i],on=FO.voices.has(i),rec=FO.rec&&FO.rec.i===i,arm=FO.armed===i;
+  const fx=p?[p.fx?.rev?'⟲':'',p.fx?.low?'⬇':'',p.fx?.high?'⬆':'',p.fx?.echo?'◌':''].join(''):'';
+  h+=`<button class="fpad${p?' full':''}${on?' on':''}${rec?' rec':''}${arm?' armed':''}${FO.rec&&FO.rec.i===i&&!FO.rec.live?' wait':''}" data-i="${i}" aria-label="${esc(p?.label||T('foPad',{n:i+1}))}">
+   <span class="fn">${i+1}</span>${fx?`<span class="fx">${fx}</span>`:''}
+   <span class="fl">${rec?esc(T('foRec')):p?esc(p.label||'♪'):arm?esc(T('foArmed')):'＋'}</span>
+   <span class="fs">${rec?'<b id="foSec">0.0</b> s':p?(p.dur||0).toFixed(1)+' s':arm?'':esc(T('foHold'))}</span><span class="lv"><i id="foLv${i}"></i></span></button>`}
+ g.innerHTML=h;
+}
+// ---------- micro ----------
+async function foMicOn(){
+ if(FO.mic)return true;
+ ac();try{await ctx.resume()}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}FO.hint=T('foMicNo');foDraw();return false}
+ try{await ctx.resume()}catch(e){}
+ const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=1024;
+ const pr=ctx.createScriptProcessor(2048,1,1),mute=ctx.createGain();mute.gain.value=0;
+ src.connect(an);src.connect(pr);pr.connect(mute);mute.connect(ctx.destination);
+ const RING=Math.round(ctx.sampleRate*0.35);
+ pr.onaudioprocess=e=>{const d=new Float32Array(e.inputBuffer.getChannelData(0));
+  if(FO.rec&&FO.rec.live){FO.rec.chunks.push(d);FO.rec.len+=d.length;if(FO.rec.len>ctx.sampleRate*15)foRecStop()}
+  else{FO.ring.push(d);FO.ringLen+=d.length;while(FO.ringLen-FO.ring[0].length>RING){FO.ringLen-=FO.ring.shift().length}}};
+ FO.mic={st,src,an,pr,mute,buf:new Float32Array(an.fftSize)};
+ return true;
+}
+function foMicOff(){const m=FO.mic;if(!m)return;FO.mic=null;FO.ring=[];FO.ringLen=0;
+ try{m.pr.onaudioprocess=null;m.src.disconnect();m.pr.disconnect();m.mute.disconnect()}catch(e){}
+ m.st.getTracks().forEach(t=>t.stop());try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+function foMicLater(){clearTimeout(FO.micT);FO.micT=setTimeout(()=>{if(!FO.rec)foMicOff()},8000)}
+// ---------- gravar ----------
+async function foRecStart(i){
+ if(FO.rec)return;foStop(i);FO.hint='';
+ FO.rec={i,live:false,chunks:[],len:0,t0:performance.now(),up:false};foDraw();
+ const had=!!FO.mic,ok=await foMicOn();
+ if(!ok||!FO.rec){FO.rec=null;foDraw();return}
+ if(FO.rec.up){ // soltou mentres se pedía o permiso
+  FO.rec=null;if(!had)FO.hint=T('foMicWait');foDraw();foMicLater();return}
+ clearTimeout(FO.micT);
+ FO.rec.chunks=FO.ring.slice();FO.rec.len=FO.ringLen;FO.rec.live=true;FO.rec.t0=performance.now();foDraw();
+ const tick=()=>{if(!FO.rec||!FO.rec.live||!FO.mic)return;const m=FO.mic;m.an.getFloatTimeDomainData(m.buf);let pk=0;for(const v of m.buf){const a=Math.abs(v);if(a>pk)pk=a}
+  const el=$('foLv'+FO.rec.i);if(el)el.style.width=Math.min(100,Math.sqrt(pk)*110)+'%';const sc=$('foSec');if(sc)sc.textContent=((performance.now()-FO.rec.t0)/1000).toFixed(1);requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+async function foRecStop(){
+ const r=FO.rec;if(!r)return;if(!r.live){r.up=true;return}
+ FO.rec=null;foMicLater();
+ const all=new Float32Array(r.len);let o=0;for(const c of r.chunks){all.set(c,o);o+=c.length}
+ const out=foProcess(all,ctx.sampleRate);
+ if(!out){FO.hint=T('foShort');foDraw();return}
+ const old=FO.pads[r.i];
+ FO.pads[r.i]={label:old?.label||'',fx:old?.fx||{},dur:out.length/ctx.sampleRate};
+ FO.raw[r.i]={sr:ctx.sampleRate,data:out};FO.bufs[r.i]=null;FO.revs[r.i]=null;FO.armed=-1;
+ await DB.put('blob',FO.raw[r.i],'foley:'+r.i);await foSaveMeta();
+ FO.hint=T('foSaved',{n:r.i+1});foDraw();setTimeout(()=>{if(FO.hint===T('foSaved',{n:r.i+1})){FO.hint='';if(FO.on)foDraw()}},2500);
+ foOpenPad(r.i,true);
+}
+// recortar silencio ao principio e ao final e normalizar (volume parecido en todos)
+function foProcess(x,sr){
+ const W=Math.max(64,Math.round(sr*0.01)),n=Math.floor(x.length/W);if(n<3)return null;
+ const rms=new Float32Array(n);let mx=0;
+ for(let k=0;k<n;k++){let s=0;for(let j=k*W;j<(k+1)*W;j++)s+=x[j]*x[j];rms[k]=Math.sqrt(s/W);if(rms[k]>mx)mx=rms[k]}
+ if(mx<0.004)return null;
+ const sorted=[...rms].sort((a,b)=>a-b),floor=sorted[Math.floor(n*0.1)];
+ const th=Math.max(floor*3,mx*0.06,0.003);
+ let a=0;while(a<n&&rms[a]<th)a++;let b=n-1;while(b>a&&rms[b]<th)b--;
+ const s0=Math.max(0,(a-2)*W),s1=Math.min(x.length,(b+9)*W);if(s1-s0<sr*0.05)return null;
+ const y=x.slice(s0,s1);
+ // fundidos curtiños para que non estale
+ const fi=Math.min(Math.round(sr*0.004),y.length>>2),fo=Math.min(Math.round(sr*0.03),y.length>>2);
+ for(let i=0;i<fi;i++)y[i]*=i/fi;for(let i=0;i<fo;i++)y[y.length-1-i]*=i/fo;
+ let pk=0,ss=0;for(const v of y){const av=Math.abs(v);if(av>pk)pk=av;ss+=v*v}const r=Math.sqrt(ss/y.length);
+ const g=Math.min(0.2/Math.max(r,1e-5),0.95/Math.max(pk,1e-5),40);
+ for(let i=0;i<y.length;i++)y[i]*=g;
+ return y;
+}
+// ---------- tocar ----------
+function foBuf(i,rev){
+ const d=FO.raw[i];if(!d)return null;ac();
+ if(!FO.bufs[i]){const b=ctx.createBuffer(1,d.data.length,d.sr);b.copyToChannel?b.copyToChannel(d.data,0):b.getChannelData(0).set(d.data);FO.bufs[i]=b}
+ if(!rev)return FO.bufs[i];
+ if(!FO.revs[i]){const b=ctx.createBuffer(1,d.data.length,d.sr),o=b.getChannelData(0),src=d.data;for(let k=0,n=src.length;k<n;k++)o[k]=src[n-1-k];FO.revs[i]=b}
+ return FO.revs[i];
+}
+function foPlay(i){
+ const p=FO.pads[i];if(!p)return;ac();try{ctx.resume()}catch(e){}
+ const fx=p.fx||{},b=foBuf(i,fx.rev);if(!b)return;
+ const src=ctx.createBufferSource();src.buffer=b;const rate=fx.low?0.7:fx.high?1.5:1;src.playbackRate.value=rate;
+ const out=ctx.createGain();out.connect(master);src.connect(out);
+ let tail=0;
+ if(fx.echo){const d=ctx.createDelay(1.5),fb=ctx.createGain(),wet=ctx.createGain();d.delayTime.value=0.28;fb.gain.value=0.45;wet.gain.value=0.6;
+  src.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(out);tail=2.4}
+ const v={src,out,end:0};FO.voices.set(i,v);
+ const fin=()=>{if(FO.voices.get(i)!==v)return;FO.voices.delete(i);try{out.disconnect()}catch(e){}if(FO.on)foDraw()};
+ src.onended=()=>{if(tail)v.end=setTimeout(fin,tail*1000);else fin()};
+ src.start();if(FO.on)foDraw();
+}
+function foStop(i){const v=FO.voices.get(i);if(!v)return;FO.voices.delete(i);clearTimeout(v.end);
+ try{const t=ctx.currentTime;v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);v.out.gain.linearRampToValueAtTime(0,t+0.04);v.src.stop(t+0.05)}catch(e){}
+ setTimeout(()=>{try{v.out.disconnect()}catch(e){}},200);if(FO.on)foDraw()}
+function foStopAll(){[...FO.voices.keys()].forEach(foStop)}
+// ---------- xestos nos pads ----------
+$('foGrid').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.fpad');if(!b)return;e.preventDefault();const i=+b.dataset.i,p=FO.pads[i];
+ ac();try{ctx.resume()}catch(x){}
+ if(!p||FO.armed===i){if(locked){FO.hint=T('locked');foDraw();return}try{b.setPointerCapture(e.pointerId)}catch(x){}foRecStart(i);return}
+ if(FO.edit){foOpenPad(i);return}
+ FO.voices.has(i)?foStop(i):foPlay(i);
+});
+const foUp=()=>{if(FO.rec)foRecStop()};
+$('foGrid').addEventListener('pointerup',foUp);$('foGrid').addEventListener('pointercancel',foUp);
+$('foGrid').addEventListener('contextmenu',e=>e.preventDefault());
+$('foN').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;FO.n=+b.dataset.n;ls.set('sdx-fo-n',String(FO.n));foDraw()};
+$('foClr').onclick=()=>{const n=FO.pads.filter(Boolean).length;if(!n)return;
+ openSheet(`<h3>${esc(T('foClr'))}</h3><p>${esc(T('foClrQ',{n}))}</p><div class="drow"><button class="hb del" id="foClrOk">${esc(T('foClrOk'))}</button><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
+  $('foClrOk').onclick=async()=>{foStopAll();for(let i=0;i<16;i++){if(FO.pads[i])await DB.del('blob','foley:'+i)}FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.armed=-1;await foSaveMeta();closeSheet();foDraw()}})};
+addEventListener('resize',()=>{if(FO.on)foDraw()});
+// ---------- folla dun pad: nome, efectos, regravar, borrar ----------
+function foOpenPad(i,fresh){
+ const p=FO.pads[i];if(!p)return;p.fx=p.fx||{};
+ const chip=(k,t)=>`<button data-fx="${k}" class="${p.fx[k]?'sel':''}">${esc(T(t))}</button>`;
+ openSheet(`<h3>${esc(T('foPad',{n:i+1}))} · ${(p.dur||0).toFixed(1)} s</h3>
+  <label class="l" for="foLb">${esc(T('foLabel'))}</label><input type="text" id="foLb" maxlength="16" autocomplete="off" autocapitalize="off" value="${esc(p.label||'')}" placeholder="${esc(T('foLabelPh'))}" enterkeyhint="done">
+  <div class="fochips" id="foFx">${chip('rev','foRev')}${chip('echo','foEcho')}${chip('low','foLow')}${chip('high','foHigh')}</div>
+  <div class="drow"><button class="hb" id="foPv">${esc(T('foPrev'))}</button><button class="hb" id="foRr">${esc(T('foRerec'))}</button><button class="hb del" id="foDl">${esc(T('foDel'))}</button></div>
+  <p class="hint">${esc(T('foLocal'))}</p>
+  <div class="drow"><button class="hb pri" data-x>${esc(T('done'))}</button></div>`,()=>{
+  const lb=$('foLb');if(fresh)setTimeout(()=>lb.focus(),60);
+  const save=()=>{p.label=lb.value.trim();foSaveMeta();foDraw()};
+  lb.oninput=save;lb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lb.blur();closeSheet()}};
+  $('foFx').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;p.fx[k]=!p.fx[k];if(k==='low'&&p.fx.low)p.fx.high=false;if(k==='high'&&p.fx.high)p.fx.low=false;
+   $('foFx').querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('sel',!!p.fx[x.dataset.fx]));foSaveMeta();foDraw()};
+  $('foPv').onclick=()=>{foStop(i);foPlay(i)};
+  $('foRr').onclick=()=>{FO.armed=i;closeSheet();foDraw()};
+  $('foDl').onclick=async()=>{foStop(i);FO.pads[i]=null;FO.raw[i]=FO.bufs[i]=FO.revs[i]=null;await DB.del('blob','foley:'+i);await foSaveMeta();closeSheet();foDraw()};
+ });
+}
 $('duckBtn').onclick=()=>setDuck(!(remote()?RC.state?.duck:duck));
 // --- teclado (ordenador) ---
 const fine=matchMedia('(hover:hover) and (pointer:fine)');
@@ -2019,6 +2226,7 @@ function openHelp(){
 applyLook();drawLock();applyLang();drawSec();
 (async()=>{
  await DB.open();
+ foLoad();if(FO.on){$('foley').hidden=false;document.body.classList.add('foley')}
  const m=await DB.get('meta','remote');if(m&&m.lists)R=m;R.seps=R.seps||[];
  LOC=((await DB.all('loc'))||[]).map(x=>Object.assign(x,{local:true}));
  if(!isLocal()&&!curListObj()&&R.lists.length){cur=R.lists[0].id}
