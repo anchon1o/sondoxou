@@ -167,6 +167,7 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
 .bx.t-efecto{border:3px dotted var(--c)}
 </style>
 <main id="main">
+  <div class="modetabs"><button data-m="b" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></i><span data-i="mBot">Botoneira</span></button><button data-m="f" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></i><span data-i="mFol">Foley do público</span></button></div>
   <div id="editBar">
     <button class="hb pri" id="addBtn">+ <span data-i="add">Engadir sons</span></button>
     <button class="hb" id="dirBtn" data-i="addDir" hidden>+ Cartafol</button>
@@ -190,6 +191,7 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
   <input type="file" id="dir" webkitdirectory multiple hidden>
 </main>
 <section id="foley" hidden>
+  <div class="modetabs"><button data-m="b" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></i><span data-i="mBot">Botoneira</span></button><button data-m="f" ><i class="mt-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></i><span data-i="mFol">Foley do público</span></button></div>
   <div class="fotop">
     <div class="foN" id="foN"><button data-n="12">12</button><button data-n="16">16</button></div>
     <span class="fosp"></span>
@@ -416,6 +418,42 @@ body.foedit .fpad.full::after{content:'✎';position:absolute;bottom:4px;right:7
 .fochips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .fochips button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;color:var(--ink)}
 .fochips button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* selector de modo (Botoneira / Foley) */
+.modetabs{display:flex;gap:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px;flex:none}
+#foley .modetabs{margin:0}
+.modetabs button{flex:1;min-width:0;height:40px;border:0;background:var(--bg);color:var(--mut);display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:15px;padding:0 8px}
+.modetabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modetabs .mt-i{display:grid;place-items:center;flex:none}.modetabs svg{width:19px;height:19px;fill:currentColor;stroke:currentColor}
+body:not(.foley) .modetabs [data-m=b],body.foley .modetabs [data-m=f]{background:var(--ink);color:var(--bg)}
+body.editing .modetabs{display:none}
+body.foley #listBtn span{display:none}body.foley #listBtn{cursor:default}
+body.remote .modetabs{display:none}
+/* pads do foley, sen emojis */
+.fpad .fw{position:absolute;left:8px;right:8px;top:22%;bottom:30%;width:calc(100% - 16px);height:48%;color:var(--ef);opacity:.55;pointer-events:none}
+.fpad.on .fw{color:#fff;opacity:.5}
+.fpad .fl{position:relative;z-index:1}
+.fpad .fs{position:relative;z-index:1;font-size:11px;text-align:center;line-height:1.15;max-width:100%}
+.fpad.full .fs{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpad:not(.full):not(.rec) .fl{color:var(--mut)}
+body.foedit .fpad.full{border-style:dashed}
+body.foedit .fpad.full::after{content:none}
+.fpad .fx{display:none}
+/* laboratorio */
+dialog.lab{max-width:560px}
+.labh{position:sticky;top:-14px;z-index:2;display:flex;gap:6px;align-items:center;background:var(--bg);margin:-14px -14px 8px;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.labh input{flex:1;min-width:0;height:44px;font:800 20px/1 "Barlow Condensed",sans-serif}
+.labh .hb{height:44px;flex:none}#foPv{width:52px;padding:0;display:grid;place-items:center}
+.labw{position:relative}#foWave{display:block;width:100%;height:96px;border-radius:12px;background:var(--soft);color:var(--ink);touch-action:none;cursor:ew-resize}
+.labhint{font-size:11px;color:var(--mut);margin:3px 2px 0}
+.labtg,.labpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.labtg button,.labpre button{height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px}
+.labtg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.labpre button{border-style:dashed;font-size:13px}
+.labg{margin-top:10px;padding:8px 10px 6px;border:1px solid var(--line);border-radius:12px}
+.labg h4{margin:0 0 2px;font:800 13px/1.2 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fk{display:grid;grid-template-columns:92px minmax(0,1fr) 64px;align-items:center;gap:8px;min-height:36px}
+.fk label{font-size:13px;font-weight:600}.fk output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 </style>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Desfacer</button></div>
 <div id="drop" aria-hidden="true"><div><span id="dropT">Solta aquí os sons</span><small id="dropS"></small></div></div>
@@ -659,6 +697,13 @@ const TXFO={
  ca:{foT:'🎙 Foley del públic',foHint:'Mantén premut un pad buit per gravar. Toca per llançar; un altre cop, per tallar.',foHintE:'Toca un pad per posar-li nom, efectes, regravar-lo o esborrar-lo.',foHold:'Mantén per gravar',foArmed:'Mantén per regravar',foRec:'Gravant…',foClr:'Esborrar-ho tot',foClrQ:'Esborrar els {n} sons gravats? No es pot desfer.',foClrOk:'Sí, esborrar-ho tot',foPad:'Pad {n}',foLabel:'Nom curt',foLabelPh:'porta, gota, explosió…',foRev:'⟲ Al revés',foLow:'⬇ Més greu',foHigh:'⬆ Més agut',foEcho:'◌ Eco',foPrev:'▶ Escoltar',foRerec:'⏺ Regravar',foDel:'🗑 Esborrar aquest',foMicNo:'No hi ha permís per al micro. A Safari: Configuració › Safari › Micròfon › Permetre.',foMicWait:'Micro a punt: torna a mantenir premut el pad.',foShort:'Massa curt o en silenci: torna-ho a provar.',foSaved:'Desat al pad {n}',foLocal:'Els sons es desen només en aquest aparell i funcionen sense internet.'},
  eu:{foT:'🎙 Publikoaren foleya',foHint:'Eduki sakatuta pad huts bat grabatzeko. Ukitu jotzeko; berriro, mozteko.',foHintE:'Ukitu pad bat izena, efektuak jartzeko, berriro grabatzeko edo ezabatzeko.',foHold:'Eduki grabatzeko',foArmed:'Eduki berriro grabatzeko',foRec:'Grabatzen…',foClr:'Ezabatu dena',foClrQ:'Grabatutako {n} soinuak ezabatu? Ezin da desegin.',foClrOk:'Bai, ezabatu dena',foPad:'{n}. pada',foLabel:'Izen laburra',foLabelPh:'atea, tanta, leherketa…',foRev:'⟲ Atzekoz aurrera',foLow:'⬇ Baxuagoa',foHigh:'⬆ Altuagoa',foEcho:'◌ Oihartzuna',foPrev:'▶ Entzun',foRerec:'⏺ Berriro grabatu',foDel:'🗑 Ezabatu hau',foMicNo:'Ez dago mikrofonorako baimenik. Safarin: Ezarpenak › Safari › Mikrofonoa › Baimendu.',foMicWait:'Mikrofonoa prest: eduki berriro sakatuta pada.',foShort:'Laburregia edo isilik: saiatu berriro.',foSaved:'{n}. padean gordeta',foLocal:'Soinuak gailu honetan bakarrik gordetzen dira eta internetik gabe dabiltza.'}
 };for(const k in TXFO)Object.assign(TX[k],TXFO[k]);
+const TXLAB={
+ gl:{foT:'Foley do público',foRerec:'Regravar',foDel:'Borrar este',foPrev:'Escoitar',fkTrim:'Arrastra os bordos para recortar o son.',fkRev:'Ao revés',fkLoop:'En bucle',fkReset:'Orixinal',fkTone:'Ton e volume',fkColor:'Cor',fkSpace:'Espazo',fkEnv:'Entrada e saída',fkSt:'Ton',fkFlt:'Filtro',fkDb:'Volume',fkSat:'Saturación',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Tempo do eco',fkEf:'Repeticións',fkRw:'Reverb',fkRs:'Tamaño sala',fkAtk:'Entrada suave',fkRel:'Saída suave',fkLow:'graves',fkHigh:'agudos',pre_orig:'Tal cal',pre_monstro:'Monstro',pre_trasno:'Trasno',pre_radio:'Radio vella',pre_telefono:'Teléfono',pre_robot:'Robot',pre_cova:'Cova',pre_espazo:'Espazo',pre_lofi:'Lo-fi',pre_xigante:'Xigante',foHintE:'Toca un pad para abrir o seu laboratorio: recorte, ton, filtro, eco, reverb…'},
+ es:{foT:'Foley del público',foRerec:'Regrabar',foDel:'Borrar este',foPrev:'Escuchar',fkTrim:'Arrastra los bordes para recortar el sonido.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'Tono y volumen',fkColor:'Color',fkSpace:'Espacio',fkEnv:'Entrada y salida',fkSt:'Tono',fkFlt:'Filtro',fkDb:'Volumen',fkSat:'Saturación',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Tiempo del eco',fkEf:'Repeticiones',fkRw:'Reverb',fkRs:'Tamaño sala',fkAtk:'Entrada suave',fkRel:'Salida suave',fkLow:'graves',fkHigh:'agudos',pre_orig:'Tal cual',pre_monstro:'Monstruo',pre_trasno:'Duende',pre_radio:'Radio vieja',pre_telefono:'Teléfono',pre_robot:'Robot',pre_cova:'Cueva',pre_espazo:'Espacio',pre_lofi:'Lo-fi',pre_xigante:'Gigante',foHintE:'Toca un pad para abrir su laboratorio: recorte, tono, filtro, eco, reverb…'},
+ ca:{foT:'Foley del públic',foRerec:'Regravar',foDel:'Esborrar aquest',foPrev:'Escoltar',fkTrim:'Arrossega les vores per retallar el so.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'To i volum',fkColor:'Color',fkSpace:'Espai',fkEnv:'Entrada i sortida',fkSt:'To',fkFlt:'Filtre',fkDb:'Volum',fkSat:'Saturació',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Temps de l\'eco',fkEf:'Repeticions',fkRw:'Reverb',fkRs:'Mida sala',fkAtk:'Entrada suau',fkRel:'Sortida suau',fkLow:'greus',fkHigh:'aguts',pre_orig:'Tal qual',pre_monstro:'Monstre',pre_trasno:'Follet',pre_radio:'Ràdio vella',pre_telefono:'Telèfon',pre_robot:'Robot',pre_cova:'Cova',pre_espazo:'Espai',pre_lofi:'Lo-fi',pre_xigante:'Gegant',foHintE:'Toca un pad per obrir-ne el laboratori: retall, to, filtre, eco, reverb…'},
+ eu:{foT:'Publikoaren foleya',foRerec:'Berriro grabatu',foDel:'Ezabatu hau',foPrev:'Entzun',fkTrim:'Arrastatu ertzak soinua mozteko.',fkRev:'Atzekoz aurrera',fkLoop:'Begiztan',fkReset:'Jatorrizkoa',fkTone:'Tonua eta bolumena',fkColor:'Kolorea',fkSpace:'Espazioa',fkEnv:'Sarrera eta irteera',fkSt:'Tonua',fkFlt:'Iragazkia',fkDb:'Bolumena',fkSat:'Saturazioa',fkLofi:'Lo-fi',fkRobot:'Robota',fkEw:'Oihartzuna',fkEt:'Oihartzun-denbora',fkEf:'Errepikapenak',fkRw:'Erreberberazioa',fkRs:'Gelaren tamaina',fkAtk:'Sarrera leuna',fkRel:'Irteera leuna',fkLow:'baxuak',fkHigh:'altuak',pre_orig:'Dagoen bezala',pre_monstro:'Munstroa',pre_trasno:'Iratxoa',pre_radio:'Irrati zaharra',pre_telefono:'Telefonoa',pre_robot:'Robota',pre_cova:'Kobazuloa',pre_espazo:'Espazioa',pre_lofi:'Lo-fi',pre_xigante:'Erraldoia',foHintE:'Ukitu pad bat bere laborategia irekitzeko: moztu, tonua, iragazkia, oihartzuna…'}
+};TXLAB.gl.mBot='Botoneira';TXLAB.gl.mFol='Foley do público';TXLAB.es.mBot='Botonera';TXLAB.es.mFol='Foley del público';TXLAB.ca.mBot='Botonera';TXLAB.ca.mFol='Foley del públic';TXLAB.eu.mBot='Botoia';TXLAB.eu.mFol='Publikoaren foleya';
+for(const k in TXLAB)Object.assign(TX[k],TXLAB[k]);
 const TX17={
  gl:{addDrive:'Engadir de Drive',onlyDrive:'Esta conta garda os audios no teu Google Drive: méteos nun cartafol e pega aquí a ligazón.',noImg:'As fotos só se gardan na lista deste dispositivo.',spaceD:'Os audios están no teu Google Drive. Aquí gárdanse só as listas e os axustes. Cada dispositivo descárgaos para soar sen internet.',driveSteps:'1. En Drive, crea un cartafol e mete dentro os audios.|2. Toca «Compartir» e escolle «Calquera persoa coa ligazón».|3. Copia a ligazón do cartafol e pégaa aquí.'},
  es:{addDrive:'Añadir de Drive',onlyDrive:'Esta cuenta guarda los audios en tu Google Drive: mételos en una carpeta y pega aquí el enlace.',noImg:'Las fotos solo se guardan en la lista de este dispositivo.',spaceD:'Los audios están en tu Google Drive. Aquí se guardan solo las listas y los ajustes. Cada dispositivo los descarga para sonar sin internet.',driveSteps:'1. En Drive, crea una carpeta y mete dentro los audios.|2. Toca «Compartir» y elige «Cualquier persona con el enlace».|3. Copia el enlace de la carpeta y pégalo aquí.'},
@@ -1492,7 +1537,7 @@ $('linkBtn').onclick=openLink;
 const sheet=$('sheet'),body=$('sheetBody');
 let onClose=null;
 function openSheet(html,after){body.innerHTML=html;try{if(!sheet.open)sheet.showModal()}catch(e){sheet.setAttribute('open','')}after&&after()}
-function closeSheet(){stopPrev();try{sheet.close()}catch(e){sheet.removeAttribute('open')}}
+function closeSheet(){stopPrev();sheet.classList.remove('lab');if(foLab){const li=foLab.i;foLab=null;if(FO.voices.has(li)&&FO.voices.get(li).loop)foStop(li)}try{sheet.close()}catch(e){sheet.removeAttribute('open')}}
 sheet.addEventListener('close',()=>{stopPrev();if(sheetWave&&sheetWave.tmp)bufs.delete(sheetWave.key);sheetWave=null;onClose&&onClose();onClose=null});
 
 function openLists(){
@@ -1501,12 +1546,12 @@ function openLists(){
    body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;rcSend('cmd',{a:'list',id:b.dataset.l});closeSheet()}});
   return}
  const rows=[{id:'local',nome:T('local')},...R.lists];
- openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst"><button class="${FO.on?'sel':''}" data-l="__foley"><span>${esc(T('foT'))}</span><small>${FO.pads.filter(Boolean).length||''}</small></button>${rows.map(l=>{const n=l.id==='local'?LOC.filter(x=>!x.sep).length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
+ openSheet(`<h3>${esc(T('lists'))}</h3><div class="lst">${rows.map(l=>{const n=l.id==='local'?LOC.filter(x=>!x.sep).length:R.items.filter(i=>i.lista_id===l.id).length;return`<button class="${l.id===cur?'sel':''}" data-l="${esc(l.id)}"><span>${esc(l.nome)}</span><small>${n}</small></button>`}).join('')}</div>
  ${user&&curListObj()?`<label class="l" for="rn">${esc(T('rename'))}</label><div class="drow" style="margin-top:0"><input type="text" id="rn" value="${esc(curListObj().nome)}" autocomplete="off"><button class="hb" id="rnBtn" style="flex:none">${esc(T('save'))}</button></div>`:''}
  ${user&&curListObj()?`<div class="drow"><button class="hb" id="dupBtn">${esc(T('dup'))}</button></div>`:''}
  ${user?`<label class="l" for="nl">${esc(T('newList'))}</label><div class="drow" style="margin-top:0"><input type="text" id="nl" autocomplete="off"><button class="hb pri" id="nlBtn" style="flex:none">${esc(T('create'))}</button></div>`:''}
  <div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
-  body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l==='__foley'){closeSheet();foSet(true);return}foSet(false,true);cur=b.dataset.l;ls.set('sdx-list',cur);bufs.clear();closeSheet();render();baseStatus();predecode()};
+  body.querySelector('.lst').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur=b.dataset.l;ls.set('sdx-list',cur);bufs.clear();closeSheet();render();baseStatus();predecode()};
   const rb=$('rnBtn');if(rb)rb.onclick=async()=>{const n=$('rn').value.trim(),lo=curListObj();if(!n||!lo)return;if(!canNet())return status(T('needNet'),true);
    const r=await sb.from('sdx_listas').update({nome:n}).eq('id',lo.id);if(r.error)return status(T('err')+r.error.message,true);
    lo.nome=n;saveMeta();closeSheet();render();changed()};
@@ -1938,7 +1983,8 @@ $('strips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const 
  if(remote())return rcSend('cmd',{a:'st',id:v.s.id});
  stopV(v,outT(v.s))};
 $('strips').oninput=e=>{const ly=e.target.dataset.ly;if(!ly)return;setLayer(ly,+e.target.value)};
-$('listBtn').onclick=openLists;$('cfgBtn').onclick=openCfg;
+$('listBtn').onclick=()=>{if(FO.on&&!remote())return;openLists()};
+document.querySelectorAll('.modetabs').forEach(el=>el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||remote())return;foSet(b.dataset.m==='f')});$('cfgBtn').onclick=openCfg;
 const drawLock=()=>{document.body.classList.toggle('locked',locked);$('lockBtn').textContent=locked?'🔒':'🔓';$('lockBtn').classList.toggle('on',locked);if(locked)edit=false};
 $('rcBtn').onclick=()=>{if(RC)openCfg()};
 $('unlock').onclick=()=>{ac();if(ctx)ctx.resume().then(()=>{drawRC();sendState(true)}).catch(()=>{});setTimeout(drawRC,200)};
@@ -1997,6 +2043,14 @@ const foSaveMeta=()=>DB.put('meta',FO.pads.map(x=>x||null),'foley');
 function foSet(on,quiet){FO.on=!!on;ls.set('sdx-foley',FO.on?'1':'0');FO.edit=false;FO.armed=-1;if(!FO.on){foStopAll();foMicOff()}
  $('foley').hidden=!FO.on;document.body.classList.toggle('foley',FO.on);if(!quiet)render()}
 function foCols(){const land=innerWidth>innerHeight*1.05;return FO.n===16?4:(land?4:3)}
+const FO_MIC='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function foTags(p){const f=foFx(p),t=[];if(f.st)t.push((f.st>0?'+':'')+f.st+' st');if(f.rev)t.push('REV');if(f.flt)t.push(f.flt<0?'GRAVES':'AGUDOS');if(f.sat)t.push('SAT');if(f.lofi)t.push('LO-FI');if(f.robot)t.push('ROBOT');if(f.eW)t.push('ECO');if(f.rW)t.push('REVERB');if(f.loop)t.push('BUCLE');return t}
+function foPeaks(i,n){const d=FO.raw[i];if(!d)return null;const k=i+':'+n+':'+d.data.length;if(FO.pk&&FO.pk[i]&&FO.pk[i].k===k)return FO.pk[i].v;
+ const x=d.data,st=Math.max(1,Math.floor(x.length/n)),v=new Float32Array(n);for(let b=0;b<n;b++){let m=0;for(let q=b*st,e=Math.min(x.length,q+st);q<e;q++){const a=x[q]<0?-x[q]:x[q];if(a>m)m=a}v[b]=m}
+ (FO.pk=FO.pk||[])[i]={k,v};return v}
+function foThumb(cv,i){const p=FO.pads[i];const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const r=devicePixelRatio||1;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);
+ const v=foPeaks(i,Math.max(24,Math.round(w/3)));if(!v)return;const f=foFx(p),t0=p.t0||0,t1=p.t1||1;g.fillStyle=getComputedStyle(cv).color;
+ const bw=w/v.length;for(let b=0;b<v.length;b++){const on=b/v.length>=t0&&b/v.length<=t1;g.globalAlpha=on?.9:.25;const hh=Math.max(1.5,v[f.rev?v.length-1-b:b]*h*.92);g.fillRect(b*bw+.5,(h-hh)/2,Math.max(1,bw-1),hh)}}
 function foDraw(){
  document.body.classList.toggle('foley',true);document.body.classList.toggle('foedit',FO.edit);document.body.classList.toggle('editing',false);
  $('foley').hidden=false;$('listName').textContent=T('foT');$('editBtn').textContent=FO.edit?T('done'):T('edit');$('editBtn').classList.toggle('pri',FO.edit);
@@ -2005,13 +2059,14 @@ function foDraw(){
  $('foHint').textContent=FO.hint||(FO.edit?T('foHintE'):T('foHint'));
  const c=foCols(),r=Math.ceil(FO.n/c),g=$('foGrid');g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;
  let h='';
- for(let i=0;i<FO.n;i++){const p=FO.pads[i],on=FO.voices.has(i),rec=FO.rec&&FO.rec.i===i,arm=FO.armed===i;
-  const fx=p?[p.fx?.rev?'⟲':'',p.fx?.low?'⬇':'',p.fx?.high?'⬆':'',p.fx?.echo?'◌':''].join(''):'';
-  h+=`<button class="fpad${p?' full':''}${on?' on':''}${rec?' rec':''}${arm?' armed':''}${FO.rec&&FO.rec.i===i&&!FO.rec.live?' wait':''}" data-i="${i}" aria-label="${esc(p?.label||T('foPad',{n:i+1}))}">
-   <span class="fn">${i+1}</span>${fx?`<span class="fx">${fx}</span>`:''}
-   <span class="fl">${rec?esc(T('foRec')):p?esc(p.label||'♪'):arm?esc(T('foArmed')):'＋'}</span>
-   <span class="fs">${rec?'<b id="foSec">0.0</b> s':p?(p.dur||0).toFixed(1)+' s':arm?'':esc(T('foHold'))}</span><span class="lv"><i id="foLv${i}"></i></span></button>`}
+ for(let i=0;i<FO.n;i++){const p=FO.pads[i],on=FO.voices.has(i),rec=FO.rec&&FO.rec.i===i,arm=FO.armed===i,tg=p?foTags(p):[];
+  h+=`<button class="fpad${p?' full':''}${on?' on':''}${rec?' rec':''}${arm?' armed':''}${rec&&!FO.rec.live?' wait':''}" data-i="${i}" aria-label="${esc(p?.label||T('foPad',{n:i+1}))}">
+   <span class="fn">${i+1}</span>
+   ${p&&!rec?`<canvas class="fw" data-w="${i}"></canvas>`:''}
+   <span class="fl">${rec?esc(T('foRec')):p?esc(p.label||T('foPad',{n:i+1})):arm?esc(T('foArmed')):FO_MIC}</span>
+   <span class="fs">${rec?'<b id="foSec">0.0</b> s':p?((p.dur||0)*((p.t1||1)-(p.t0||0))).toFixed(1)+' s'+(tg.length?' · '+esc(tg.slice(0,3).join(' · ')):''):arm?'':esc(T('foHold'))}</span><span class="lv"><i id="foLv${i}"></i></span></button>`}
  g.innerHTML=h;
+ requestAnimationFrame(()=>g.querySelectorAll('canvas.fw').forEach(cv=>foThumb(cv,+cv.dataset.w)));
 }
 // ---------- micro ----------
 async function foMicOn(){
@@ -2056,7 +2111,7 @@ async function foRecStop(){
  const out=foProcess(all,ctx.sampleRate);
  if(!out){FO.hint=T('foShort');foDraw();return}
  const old=FO.pads[r.i];
- FO.pads[r.i]={label:old?.label||'',fx:old?.fx||{},dur:out.length/ctx.sampleRate};
+ FO.pads[r.i]={label:old?.label||'',fx:old?.fx||{},dur:out.length/ctx.sampleRate,t0:0,t1:1};FO.pk&&(FO.pk[r.i]=null);
  FO.raw[r.i]={sr:ctx.sampleRate,data:out};FO.bufs[r.i]=null;FO.revs[r.i]=null;FO.armed=-1;
  await DB.put('blob',FO.raw[r.i],'foley:'+r.i);await foSaveMeta();
  FO.hint=T('foSaved',{n:r.i+1});foDraw();setTimeout(()=>{if(FO.hint===T('foSaved',{n:r.i+1})){FO.hint='';if(FO.on)foDraw()}},2500);
@@ -2082,6 +2137,9 @@ function foProcess(x,sr){
  return y;
 }
 // ---------- tocar ----------
+// parámetros do laboratorio (con compatibilidade cos pads vellos)
+const FODEF={st:0,db:0,flt:0,sat:0,lofi:0,robot:0,eT:0.28,eF:0.45,eW:0,rS:50,rW:0,atk:0,rel:0,rev:false,loop:false};
+function foFx(p){const f=Object.assign({},FODEF,(p&&p.fx)||{});if(f.low===true){f.st=-6;delete f.low}if(f.high===true){f.st=7;delete f.high}if(f.echo===true){f.eW=.5;delete f.echo}return f}
 function foBuf(i,rev){
  const d=FO.raw[i];if(!d)return null;ac();
  if(!FO.bufs[i]){const b=ctx.createBuffer(1,d.data.length,d.sr);b.copyToChannel?b.copyToChannel(d.data,0):b.getChannelData(0).set(d.data);FO.bufs[i]=b}
@@ -2089,20 +2147,43 @@ function foBuf(i,rev){
  if(!FO.revs[i]){const b=ctx.createBuffer(1,d.data.length,d.sr),o=b.getChannelData(0),src=d.data;for(let k=0,n=src.length;k<n;k++)o[k]=src[n-1-k];FO.revs[i]=b}
  return FO.revs[i];
 }
-function foPlay(i){
- const p=FO.pads[i];if(!p)return;ac();try{ctx.resume()}catch(e){}
- const fx=p.fx||{},b=foBuf(i,fx.rev);if(!b)return;
- const src=ctx.createBufferSource();src.buffer=b;const rate=fx.low?0.7:fx.high?1.5:1;src.playbackRate.value=rate;
- const out=ctx.createGain();out.connect(master);src.connect(out);
+const foCurves={};
+function foCurve(sat,lofi){const k=sat+'|'+lofi;if(foCurves[k])return foCurves[k];const n=2048,c=new Float32Array(n),dr=1+sat/6,bits=lofi?Math.max(2,16-lofi/100*13):0,q=bits?Math.pow(2,bits-1):0;
+ for(let i=0;i<n;i++){let x=i/(n-1)*2-1;if(sat)x=Math.tanh(x*dr)/Math.tanh(dr);if(q)x=Math.round(x*q)/q;c[i]=x}return foCurves[k]=c}
+let foIR=null,foIRs=-1;
+function foImpulse(size){if(foIR&&foIRs===size)return foIR;const sec=0.3+size/100*3.2,n=Math.round(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);
+ for(let ch=0;ch<2;ch++){const o=b.getChannelData(ch);for(let i=0;i<n;i++)o[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2+size/40)}foIR=b;foIRs=size;return b}
+// cadea: fonte → robot → filtro → saturación/lo-fi → envolvente → volume → saída (+ eco e reverb en paralelo)
+function foVoice(i,p,opts){
+ ac();try{ctx.resume()}catch(e){}
+ const f=foFx(p),b=foBuf(i,f.rev);if(!b)return null;
+ const D=b.duration,t0=Math.max(0,Math.min(.99,p.t0||0)),t1=Math.max(t0+.01,Math.min(1,p.t1||1));
+ const off=f.rev?(1-t1)*D:t0*D,len=(t1-t0)*D,rate=Math.pow(2,f.st/12);
+ const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=rate;
+ const loop=f.loop||(opts&&opts.loop);if(loop){src.loop=true;src.loopStart=off;src.loopEnd=off+len}
+ let node=src;const extra=[];
+ if(f.robot){const rg=ctx.createGain();rg.gain.value=0;const os=ctx.createOscillator();os.frequency.value=25+f.robot*2.2;os.connect(rg.gain);os.start();extra.push(os);node.connect(rg);node=rg}
+ if(f.flt){const bq=ctx.createBiquadFilter();if(f.flt<0){bq.type='lowpass';bq.frequency.value=18000*Math.pow(150/18000,-f.flt/100)}else{bq.type='highpass';bq.frequency.value=40*Math.pow(4000/40,f.flt/100)}bq.Q.value=0.9;node.connect(bq);node=bq}
+ if(f.sat||f.lofi){const ws=ctx.createWaveShaper();ws.curve=foCurve(f.sat,f.lofi);ws.oversample=f.lofi?'none':'2x';const tr=ctx.createGain();tr.gain.value=f.sat?Math.max(.45,1-f.sat/160):1;node.connect(ws);ws.connect(tr);node=tr}
+ const env=ctx.createGain(),out=ctx.createGain();out.gain.value=Math.pow(10,f.db/20);
+ node.connect(env);env.connect(out);out.connect(master);
+ const now=ctx.currentTime+0.005,play=len/rate;
+ if(f.atk){env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(1,now+Math.min(f.atk,play*.9))}
+ if(f.rel&&!loop){const st=Math.max(now+0.01,now+play-Math.min(f.rel,play*.9));env.gain.setValueAtTime(1,st);env.gain.linearRampToValueAtTime(0,now+play)}
  let tail=0;
- if(fx.echo){const d=ctx.createDelay(1.5),fb=ctx.createGain(),wet=ctx.createGain();d.delayTime.value=0.28;fb.gain.value=0.45;wet.gain.value=0.6;
-  src.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(out);tail=2.4}
- const v={src,out,end:0};FO.voices.set(i,v);
- const fin=()=>{if(FO.voices.get(i)!==v)return;FO.voices.delete(i);try{out.disconnect()}catch(e){}if(FO.on)foDraw()};
- src.onended=()=>{if(tail)v.end=setTimeout(fin,tail*1000);else fin()};
- src.start();if(FO.on)foDraw();
+ if(f.eW){const d=ctx.createDelay(2),fb=ctx.createGain(),wt=ctx.createGain();d.delayTime.value=f.eT;fb.gain.value=Math.min(.92,f.eF);wt.gain.value=f.eW;env.connect(d);d.connect(fb);fb.connect(d);d.connect(wt);wt.connect(out);tail=Math.max(tail,Math.min(8,f.eT*Math.log(0.01)/Math.log(Math.max(.05,f.eF))+f.eT))}
+ if(f.rW){const cv=ctx.createConvolver();cv.buffer=foImpulse(f.rS);const wt=ctx.createGain();wt.gain.value=f.rW*1.2;env.connect(cv);cv.connect(wt);wt.connect(out);tail=Math.max(tail,0.3+f.rS/100*3.2)}
+ src.start(now,off,loop?undefined:len);
+ return {src,out,extra,tail,loop};
 }
-function foStop(i){const v=FO.voices.get(i);if(!v)return;FO.voices.delete(i);clearTimeout(v.end);
+function foPlay(i,opts){
+ const p=FO.pads[i];if(!p)return;foStop(i);
+ const v0=foVoice(i,p,opts);if(!v0)return;const v=Object.assign(v0,{end:0});FO.voices.set(i,v);
+ const fin=()=>{if(FO.voices.get(i)!==v)return;FO.voices.delete(i);v.extra.forEach(o=>{try{o.stop()}catch(e){}});try{v.out.disconnect()}catch(e){}if(FO.on)foDraw();foLab&&foLab.i===i&&foLabSync()};
+ v.src.onended=()=>{if(v.tail)v.end=setTimeout(fin,v.tail*1000);else fin()};
+ if(FO.on)foDraw();
+}
+function foStop(i){const v=FO.voices.get(i);if(!v)return;FO.voices.delete(i);clearTimeout(v.end);(v.extra||[]).forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch(e){}});
  try{const t=ctx.currentTime;v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);v.out.gain.linearRampToValueAtTime(0,t+0.04);v.src.stop(t+0.05)}catch(e){}
  setTimeout(()=>{try{v.out.disconnect()}catch(e){}},200);if(FO.on)foDraw()}
 function foStopAll(){[...FO.voices.keys()].forEach(foStop)}
@@ -2122,25 +2203,53 @@ $('foClr').onclick=()=>{const n=FO.pads.filter(Boolean).length;if(!n)return;
  openSheet(`<h3>${esc(T('foClr'))}</h3><p>${esc(T('foClrQ',{n}))}</p><div class="drow"><button class="hb del" id="foClrOk">${esc(T('foClrOk'))}</button><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
   $('foClrOk').onclick=async()=>{foStopAll();for(let i=0;i<16;i++){if(FO.pads[i])await DB.del('blob','foley:'+i)}FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.armed=-1;await foSaveMeta();closeSheet();foDraw()}})};
 addEventListener('resize',()=>{if(FO.on)foDraw()});
-// ---------- folla dun pad: nome, efectos, regravar, borrar ----------
+// ---------- laboratorio dun pad: onda con recorte, ton, filtro, saturación, lo-fi, robot, eco, reverb, envolvente ----------
+let foLab=null;
+const FOPRE={orig:{},monstro:{st:-10,flt:-35,sat:20},trasno:{st:9,flt:15},radio:{flt:45,sat:35,lofi:20},telefono:{flt:70,sat:25,lofi:45},robot:{robot:45,st:-2,eW:.25,eT:.09,eF:.35},
+ cova:{rW:.7,rS:85,flt:-15},espazo:{eW:.5,eT:.42,eF:.6,rW:.45,rS:70},lofi:{lofi:75,sat:15},xigante:{st:-17,rW:.35,rS:60,flt:-40}};
 function foOpenPad(i,fresh){
- const p=FO.pads[i];if(!p)return;p.fx=p.fx||{};
- const chip=(k,t)=>`<button data-fx="${k}" class="${p.fx[k]?'sel':''}">${esc(T(t))}</button>`;
- openSheet(`<h3>${esc(T('foPad',{n:i+1}))} · ${(p.dur||0).toFixed(1)} s</h3>
-  <label class="l" for="foLb">${esc(T('foLabel'))}</label><input type="text" id="foLb" maxlength="16" autocomplete="off" autocapitalize="off" value="${esc(p.label||'')}" placeholder="${esc(T('foLabelPh'))}" enterkeyhint="done">
-  <div class="fochips" id="foFx">${chip('rev','foRev')}${chip('echo','foEcho')}${chip('low','foLow')}${chip('high','foHigh')}</div>
-  <div class="drow"><button class="hb" id="foPv">${esc(T('foPrev'))}</button><button class="hb" id="foRr">${esc(T('foRerec'))}</button><button class="hb del" id="foDl">${esc(T('foDel'))}</button></div>
-  <p class="hint">${esc(T('foLocal'))}</p>
-  <div class="drow"><button class="hb pri" data-x>${esc(T('done'))}</button></div>`,()=>{
+ const p=FO.pads[i];if(!p)return;foLab={i,fresh};
+ const f=foFx(p),sl=(k,lab,min,max,step,val,fmt)=>`<div class="fk"><label for="fk_${k}">${esc(T(lab))}</label><input type="range" id="fk_${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="fo_${k}">${fmt(val)}</output></div>`;
+ const pct=v=>Math.round(v*100)+'%',num=v=>String(Math.round(v)),st=v=>(v>0?'+':'')+v,db=v=>(v>0?'+':'')+v+' dB',flt=v=>v==0?'—':v<0?T('fkLow')+' '+(-v):T('fkHigh')+' '+v,ms=v=>Math.round(v*1000)+' ms',sec=v=>(+v).toFixed(2)+' s';
+ FO.fmts={st,db,flt,sat:num,lofi:num,robot:num,eT:ms,eF:pct,eW:pct,rS:num,rW:pct,atk:sec,rel:sec};
+ openSheet(`<div class="labh"><input type="text" id="foLb" maxlength="16" autocomplete="off" autocapitalize="off" value="${esc(p.label||'')}" placeholder="${esc(T('foLabelPh'))}" enterkeyhint="done" aria-label="${esc(T('foLabel'))}"><button class="hb pri" id="foPv" aria-label="${esc(T('foPrev'))}"></button><button class="hb" data-x aria-label="${esc(T('done'))}">${esc(T('done'))}</button></div>
+  <div class="labw"><canvas id="foWave"></canvas><div class="labhint">${esc(T('fkTrim'))}</div></div>
+  <div class="labtg"><button class="tgl${f.rev?' sel':''}" data-t="rev">${esc(T('fkRev'))}</button><button class="tgl${f.loop?' sel':''}" data-t="loop">${esc(T('fkLoop'))}</button><button class="tgl" id="foRst">${esc(T('fkReset'))}</button></div>
+  <div class="labpre" id="foPre">${Object.keys(FOPRE).map(k=>`<button data-p="${k}">${esc(T('pre_'+k))}</button>`).join('')}</div>
+  <div class="labg"><h4>${esc(T('fkTone'))}</h4>${sl('st','fkSt',-24,24,1,f.st,st)}${sl('flt','fkFlt',-100,100,1,f.flt,flt)}${sl('db','fkDb',-12,12,1,f.db,db)}</div>
+  <div class="labg"><h4>${esc(T('fkColor'))}</h4>${sl('sat','fkSat',0,100,1,f.sat,num)}${sl('lofi','fkLofi',0,100,1,f.lofi,num)}${sl('robot','fkRobot',0,100,1,f.robot,num)}</div>
+  <div class="labg"><h4>${esc(T('fkSpace'))}</h4>${sl('eW','fkEw',0,1,.01,f.eW,pct)}${sl('eT','fkEt',.04,1,.01,f.eT,ms)}${sl('eF','fkEf',0,.9,.01,f.eF,pct)}${sl('rW','fkRw',0,1,.01,f.rW,pct)}${sl('rS','fkRs',0,100,1,f.rS,num)}</div>
+  <div class="labg"><h4>${esc(T('fkEnv'))}</h4>${sl('atk','fkAtk',0,1.5,.01,f.atk,sec)}${sl('rel','fkRel',0,3,.01,f.rel,sec)}</div>
+  <div class="drow"><button class="hb" id="foRr">${esc(T('foRerec'))}</button><button class="hb del" id="foDl">${esc(T('foDel'))}</button></div>
+  <p class="hint">${esc(T('foLocal'))}</p>`,()=>{
+  sheet.classList.add('lab');
   const lb=$('foLb');if(fresh)setTimeout(()=>lb.focus(),60);
-  const save=()=>{p.label=lb.value.trim();foSaveMeta();foDraw()};
-  lb.oninput=save;lb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lb.blur();closeSheet()}};
-  $('foFx').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;p.fx[k]=!p.fx[k];if(k==='low'&&p.fx.low)p.fx.high=false;if(k==='high'&&p.fx.high)p.fx.low=false;
-   $('foFx').querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('sel',!!p.fx[x.dataset.fx]));foSaveMeta();foDraw()};
-  $('foPv').onclick=()=>{foStop(i);foPlay(i)};
-  $('foRr').onclick=()=>{FO.armed=i;closeSheet();foDraw()};
+  lb.oninput=()=>{p.label=lb.value.trim();foSaveMeta();foDraw()};lb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lb.blur()}};
+  const live=()=>{foSaveMeta();foDraw();foWaveDraw();if(FO.voices.has(i)){clearTimeout(FO.lt);FO.lt=setTimeout(()=>foPlay(i,{loop:true}),140)}};
+  body.querySelectorAll('.fk input').forEach(inp=>inp.oninput=()=>{const k=inp.dataset.k,v=+inp.value;p.fx=Object.assign(foFx(p),{[k]:v});$('fo_'+k).textContent=FO.fmts[k](v);live()});
+  body.querySelector('.labtg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;p.fx=foFx(p);p.fx[k]=!p.fx[k];b.classList.toggle('sel',p.fx[k]);live()};
+  $('foRst').onclick=()=>{p.fx={};p.t0=0;p.t1=1;closeSheet();foOpenPad(i)};
+  $('foPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const keep={rev:foFx(p).rev,loop:foFx(p).loop};p.fx=Object.assign({},FOPRE[b.dataset.p],keep);foSaveMeta();const was=FO.voices.has(i);closeSheet();foOpenPad(i);foDraw();foPlay(i,{loop:was})};
+  $('foPv').onclick=()=>{FO.voices.has(i)?foStop(i):foPlay(i,{loop:true});foLabSync()};
+  $('foRr').onclick=()=>{foStop(i);FO.armed=i;closeSheet();foDraw()};
   $('foDl').onclick=async()=>{foStop(i);FO.pads[i]=null;FO.raw[i]=FO.bufs[i]=FO.revs[i]=null;await DB.del('blob','foley:'+i);await foSaveMeta();closeSheet();foDraw()};
+  // recorte na onda: arrastrar o bordo máis próximo
+  const cv=$('foWave');let drag=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+  cv.onpointerdown=e=>{e.preventDefault();const x=pos(e),a=p.t0||0,b=p.t1||1;drag=Math.abs(x-a)<=Math.abs(x-b)?'t0':'t1';try{cv.setPointerCapture(e.pointerId)}catch(x){}cv.onpointermove(e)};
+  cv.onpointermove=e=>{if(!drag)return;const x=pos(e);if(drag==='t0')p.t0=Math.min(x,(p.t1||1)-.03);else p.t1=Math.max(x,(p.t0||0)+.03);foWaveDraw()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!drag)return;drag=null;live()};
+  requestAnimationFrame(()=>{foWaveDraw();foLabSync()});
  });
+}
+function foLabSync(){if(!foLab)return;const b=$('foPv');if(!b)return;const on=FO.voices.has(foLab.i);b.innerHTML=on?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'}
+function foWaveDraw(){
+ if(!foLab)return;const cv=$('foWave');if(!cv)return;const i=foLab.i,p=FO.pads[i];if(!p)return;
+ const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);
+ const v=foPeaks(i,Math.round(w/2)),f=foFx(p),t0=p.t0||0,t1=p.t1||1,ink=getComputedStyle(cv).color,acc=getComputedStyle(document.body).getPropertyValue('--ef')||'#ff4d6d';
+ g.clearRect(0,0,w,h);const bw=w/v.length;
+ for(let b=0;b<v.length;b++){const x=b/v.length,on=x>=t0&&x<=t1,hh=Math.max(1.5,v[f.rev?v.length-1-b:b]*(h-14)*.95);g.fillStyle=on?acc:ink;g.globalAlpha=on?.95:.25;g.fillRect(b*bw,(h-hh)/2,Math.max(1,bw-.6),hh)}
+ g.globalAlpha=1;g.fillStyle=ink;for(const x of [t0,t1]){g.fillRect(x*w-1.5,0,3,h);g.beginPath();g.arc(Math.max(7,Math.min(w-7,x*w)),h-7,7,0,Math.PI*2);g.fill()}
 }
 $('duckBtn').onclick=()=>setDuck(!(remote()?RC.state?.duck:duck));
 // --- teclado (ordenador) ---
