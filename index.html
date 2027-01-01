@@ -195,7 +195,9 @@ main{padding:10px 10px calc(var(--fh,140px) + 14px)}
   <div class="fotop">
     <div class="foN" id="foN"><button data-n="12">12</button><button data-n="16">16</button></div>
     <span class="fosp" id="foWho"></span>
+    <button class="hb" id="foBk"></button>
     <button class="hb del" id="foClr"></button>
+    <input type="file" id="foFile" accept=".sonfoley,.zip,application/zip,application/octet-stream" hidden>
   </div>
   <p class="hint fohint" id="foHint"></p>
   <div class="fogrid" id="foGrid"></div>
@@ -454,6 +456,13 @@ dialog.lab{max-width:560px}
 .labg h4{margin:0 0 2px;font:800 13px/1.2 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .fk{display:grid;grid-template-columns:92px minmax(0,1fr) 64px;align-items:center;gap:8px;min-height:36px}
 .fk label{font-size:13px;font-weight:600}.fk output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+
+#foBk{flex:none;height:38px;padding:0 12px}
+.bkl{display:grid;gap:6px;margin-top:4px}
+.bkr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"n l d x" "s l d x";align-items:center;gap:0 6px;padding:6px 8px;border:1px solid var(--line);border-radius:12px}
+.bkr b{grid-area:n;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr small{grid-area:s;color:var(--mut);font-size:12px}
+.bkr [data-a=load]{grid-area:l}.bkr [data-a=drive]{grid-area:d}.bkr [data-a=del]{grid-area:x;width:40px;padding:0}
+.bkr .hb{height:38px;padding:0 10px}
 </style>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Desfacer</button></div>
 <div id="drop" aria-hidden="true"><div><span id="dropT">Solta aquí os sons</span><small id="dropS"></small></div></div>
@@ -702,7 +711,7 @@ const TXLAB={
  es:{foT:'Foley del público',foRerec:'Regrabar',foDel:'Borrar este',foPrev:'Escuchar',fkTrim:'Arrastra los bordes para recortar el sonido.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'Tono y volumen',fkColor:'Color',fkSpace:'Espacio',fkEnv:'Entrada y salida',fkSt:'Tono',fkFlt:'Filtro',fkDb:'Volumen',fkSat:'Saturación',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Tiempo del eco',fkEf:'Repeticiones',fkRw:'Reverb',fkRs:'Tamaño sala',fkAtk:'Entrada suave',fkRel:'Salida suave',fkLow:'graves',fkHigh:'agudos',pre_orig:'Tal cual',pre_monstro:'Monstruo',pre_trasno:'Duende',pre_radio:'Radio vieja',pre_telefono:'Teléfono',pre_robot:'Robot',pre_cova:'Cueva',pre_espazo:'Espacio',pre_lofi:'Lo-fi',pre_xigante:'Gigante',foHintE:'Toca un pad para abrir su laboratorio: recorte, tono, filtro, eco, reverb…'},
  ca:{foT:'Foley del públic',foRerec:'Regravar',foDel:'Esborrar aquest',foPrev:'Escoltar',fkTrim:'Arrossega les vores per retallar el so.',fkRev:'Al revés',fkLoop:'En bucle',fkReset:'Original',fkTone:'To i volum',fkColor:'Color',fkSpace:'Espai',fkEnv:'Entrada i sortida',fkSt:'To',fkFlt:'Filtre',fkDb:'Volum',fkSat:'Saturació',fkLofi:'Lo-fi',fkRobot:'Robot',fkEw:'Eco',fkEt:'Temps de l\'eco',fkEf:'Repeticions',fkRw:'Reverb',fkRs:'Mida sala',fkAtk:'Entrada suau',fkRel:'Sortida suau',fkLow:'greus',fkHigh:'aguts',pre_orig:'Tal qual',pre_monstro:'Monstre',pre_trasno:'Follet',pre_radio:'Ràdio vella',pre_telefono:'Telèfon',pre_robot:'Robot',pre_cova:'Cova',pre_espazo:'Espai',pre_lofi:'Lo-fi',pre_xigante:'Gegant',foHintE:'Toca un pad per obrir-ne el laboratori: retall, to, filtre, eco, reverb…'},
  eu:{foT:'Publikoaren foleya',foRerec:'Berriro grabatu',foDel:'Ezabatu hau',foPrev:'Entzun',fkTrim:'Arrastatu ertzak soinua mozteko.',fkRev:'Atzekoz aurrera',fkLoop:'Begiztan',fkReset:'Jatorrizkoa',fkTone:'Tonua eta bolumena',fkColor:'Kolorea',fkSpace:'Espazioa',fkEnv:'Sarrera eta irteera',fkSt:'Tonua',fkFlt:'Iragazkia',fkDb:'Bolumena',fkSat:'Saturazioa',fkLofi:'Lo-fi',fkRobot:'Robota',fkEw:'Oihartzuna',fkEt:'Oihartzun-denbora',fkEf:'Errepikapenak',fkRw:'Erreberberazioa',fkRs:'Gelaren tamaina',fkAtk:'Sarrera leuna',fkRel:'Irteera leuna',fkLow:'baxuak',fkHigh:'altuak',pre_orig:'Dagoen bezala',pre_monstro:'Munstroa',pre_trasno:'Iratxoa',pre_radio:'Irrati zaharra',pre_telefono:'Telefonoa',pre_robot:'Robota',pre_cova:'Kobazuloa',pre_espazo:'Espazioa',pre_lofi:'Lo-fi',pre_xigante:'Erraldoia',foHintE:'Ukitu pad bat bere laborategia irekitzeko: moztu, tonua, iragazkia, oihartzuna…'}
-};Object.assign(TXLAB.gl,{foWho:'Rexilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.es,{foWho:'Rejilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.ca,{foWho:'Graella de: {u}.',foNoAcc:'aquest aparell'});Object.assign(TXLAB.eu,{foWho:'Sareta: {u}.',foNoAcc:'gailu hau'});TXLAB.gl.mBot='Botoneira';TXLAB.gl.mFol='Foley do público';TXLAB.es.mBot='Botonera';TXLAB.es.mFol='Foley del público';TXLAB.ca.mBot='Botonera';TXLAB.ca.mFol='Foley del públic';TXLAB.eu.mBot='Botoia';TXLAB.eu.mFol='Publikoaren foleya';
+};Object.assign(TXLAB.gl,{bkB:'Bancos',bkT:'Bancos de sons',bkWho:'Rexilla actual de: {u}. Garda a rexilla enteira (sons, nomes e efectos) para usala outro día ou noutro aparato.',bkName:'Nome do banco',bkNamePh:'Resi, Bosque, Función 3 xan…',bkDefault:'Foley {d}',bkDrive:'Gardar no meu Drive',bkSave:'Gardar neste aparato',bkDriveH:'Ábrese o menú de compartir: escolle Drive (ou Arquivos). Crea un ficheiro .sonfoley co banco.',bkOpen:'Abrir un banco',bkFile:'Escoller ficheiro (Arquivos / Drive)',bkLoad:'Cargar',bkUrlH:'Ou pega a ligazón dun .sonfoley do teu Drive compartido como «Calquera persoa coa ligazón».',bkHere:'Gardados neste aparato',bkLinks:'Bancos de Drive usados (de calquera conta)',bkToDrive:'Drive',bkReplace:'Isto substitúe os sons da rexilla actual. Seguir?',bkDelQ:'Borrar o banco «{b}» deste aparato?',bkMaking:'Preparando o ficheiro…',bkShared:'Listo.',bkDown:'Descargado: súbeo ao teu Drive se queres.',bkLoading:'Cargando…',bkLoaded:'Banco cargado: {b}',bkBad:'Ese ficheiro non é un banco de Foley.',bkUrlBad:'Iso non parece a ligazón dun ficheiro de Drive.',bkUrlPriv:'Drive non o deixa descargar: compárteo como «Calquera persoa coa ligazón».',foWho:'Rexilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.es,{bkB:'Bancos',bkT:'Bancos de sonidos',bkWho:'Rejilla actual de: {u}. Guarda la rejilla entera (sonidos, nombres y efectos) para usarla otro día o en otro aparato.',bkName:'Nombre del banco',bkNamePh:'Resi, Bosque, Función 3 ene…',bkDefault:'Foley {d}',bkDrive:'Guardar en mi Drive',bkSave:'Guardar en este aparato',bkDriveH:'Se abre el menú de compartir: elige Drive (o Archivos). Crea un archivo .sonfoley con el banco.',bkOpen:'Abrir un banco',bkFile:'Elegir archivo (Archivos / Drive)',bkLoad:'Cargar',bkUrlH:'O pega el enlace de un .sonfoley de tu Drive compartido como «Cualquier persona con el enlace».',bkHere:'Guardados en este aparato',bkLinks:'Bancos de Drive usados (de cualquier cuenta)',bkToDrive:'Drive',bkReplace:'Esto sustituye los sonidos de la rejilla actual. ¿Seguir?',bkDelQ:'¿Borrar el banco «{b}» de este aparato?',bkMaking:'Preparando el archivo…',bkShared:'Listo.',bkDown:'Descargado: súbelo a tu Drive si quieres.',bkLoading:'Cargando…',bkLoaded:'Banco cargado: {b}',bkBad:'Ese archivo no es un banco de Foley.',bkUrlBad:'Eso no parece el enlace de un archivo de Drive.',bkUrlPriv:'Drive no deja descargarlo: compártelo como «Cualquier persona con el enlace».',foWho:'Rejilla de: {u}.',foNoAcc:'este aparato'});Object.assign(TXLAB.ca,{bkB:'Bancs',bkT:'Bancs de sons',bkWho:'Graella actual de: {u}. Desa la graella sencera (sons, noms i efectes) per fer-la servir un altre dia o en un altre aparell.',bkName:'Nom del banc',bkNamePh:'Resi, Bosc, Funció 3 gen…',bkDefault:'Foley {d}',bkDrive:'Desar al meu Drive',bkSave:'Desar en aquest aparell',bkDriveH:'S\'obre el menú de compartir: tria Drive (o Fitxers). Crea un fitxer .sonfoley amb el banc.',bkOpen:'Obrir un banc',bkFile:'Triar fitxer (Fitxers / Drive)',bkLoad:'Carregar',bkUrlH:'O enganxa l\'enllaç d\'un .sonfoley del teu Drive compartit amb «Qualsevol persona amb l\'enllaç».',bkHere:'Desats en aquest aparell',bkLinks:'Bancs de Drive utilitzats (de qualsevol compte)',bkToDrive:'Drive',bkReplace:'Això substitueix els sons de la graella actual. Continuar?',bkDelQ:'Esborrar el banc «{b}» d\'aquest aparell?',bkMaking:'Preparant el fitxer…',bkShared:'Fet.',bkDown:'Baixat: puja\'l al teu Drive si vols.',bkLoading:'Carregant…',bkLoaded:'Banc carregat: {b}',bkBad:'Aquest fitxer no és un banc de Foley.',bkUrlBad:'Això no sembla l\'enllaç d\'un fitxer de Drive.',bkUrlPriv:'Drive no deixa baixar-lo: comparteix-lo amb «Qualsevol persona amb l\'enllaç».',foWho:'Graella de: {u}.',foNoAcc:'aquest aparell'});Object.assign(TXLAB.eu,{bkB:'Bankuak',bkT:'Soinu-bankuak',bkWho:'Uneko sareta: {u}. Gorde sareta osoa (soinuak, izenak eta efektuak) beste egun batean edo beste gailu batean erabiltzeko.',bkName:'Bankuaren izena',bkNamePh:'Egoitza, Basoa, 3. emanaldia…',bkDefault:'Foley {d}',bkDrive:'Gorde nire Driven',bkSave:'Gorde gailu honetan',bkDriveH:'Partekatzeko menua irekitzen da: aukeratu Drive (edo Fitxategiak). .sonfoley fitxategi bat sortzen du bankuarekin.',bkOpen:'Ireki banku bat',bkFile:'Aukeratu fitxategia (Fitxategiak / Drive)',bkLoad:'Kargatu',bkUrlH:'Edo itsatsi zure Driveko .sonfoley baten esteka, «Esteka duen edonork» partekatuta.',bkHere:'Gailu honetan gordeta',bkLinks:'Erabilitako Driveko bankuak (edozein kontutakoak)',bkToDrive:'Drive',bkReplace:'Honek uneko saretako soinuak ordezten ditu. Jarraitu?',bkDelQ:'«{b}» bankua gailu honetatik ezabatu?',bkMaking:'Fitxategia prestatzen…',bkShared:'Eginda.',bkDown:'Deskargatuta: igo zure Drivera nahi baduzu.',bkLoading:'Kargatzen…',bkLoaded:'Bankua kargatuta: {b}',bkBad:'Fitxategi hori ez da Foley banku bat.',bkUrlBad:'Hori ez dirudi Driveko fitxategi baten esteka.',bkUrlPriv:'Drivek ez du deskargatzen uzten: partekatu «Esteka duen edonork» moduan.',foWho:'Sareta: {u}.',foNoAcc:'gailu hau'});TXLAB.gl.mBot='Botoneira';TXLAB.gl.mFol='Foley do público';TXLAB.es.mBot='Botonera';TXLAB.es.mFol='Foley del público';TXLAB.ca.mBot='Botonera';TXLAB.ca.mFol='Foley del públic';TXLAB.eu.mBot='Botoia';TXLAB.eu.mFol='Publikoaren foleya';
 for(const k in TXLAB)Object.assign(TX[k],TXLAB[k]);
 const TX17={
  gl:{addDrive:'Engadir de Drive',onlyDrive:'Esta conta garda os audios no teu Google Drive: méteos nun cartafol e pega aquí a ligazón.',noImg:'As fotos só se gardan na lista deste dispositivo.',spaceD:'Os audios están no teu Google Drive. Aquí gárdanse só as listas e os axustes. Cada dispositivo descárgaos para soar sen internet.',driveSteps:'1. En Drive, crea un cartafol e mete dentro os audios.|2. Toca «Compartir» e escolle «Calquera persoa coa ligazón».|3. Copia a ligazón do cartafol e pégaa aquí.'},
@@ -2064,7 +2073,7 @@ function foDraw(){
  document.body.classList.toggle('foley',true);document.body.classList.toggle('foedit',FO.edit);document.body.classList.toggle('editing',false);
  $('foley').hidden=false;$('listName').textContent=T('foT');$('editBtn').textContent=FO.edit?T('done'):T('edit');$('editBtn').classList.toggle('pri',FO.edit);
  $('foN').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===FO.n));
- $('foClr').textContent=T('foClr');$('foClr').disabled=!FO.pads.some(Boolean);
+ $('foClr').textContent=T('foClr');$('foBk').textContent=T('bkB');$('foClr').disabled=!FO.pads.some(Boolean);
  $('foHint').textContent=FO.hint||(FO.edit?T('foHintE'):T('foHint'));
  $('foWho').textContent=T('foWho',{u:user?(user.email||'').replace(/@.*/,''):T('foNoAcc')});
  const c=foCols(),r=Math.ceil(FO.n/c),g=$('foGrid');g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;
@@ -2214,6 +2223,90 @@ $('foClr').onclick=()=>{const n=FO.pads.filter(Boolean).length;if(!n)return;
   $('foClrOk').onclick=async()=>{foStopAll();for(let i=0;i<16;i++){if(FO.pads[i])await DB.del('blob',foK(i))}FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.armed=-1;await foSaveMeta();closeSheet();foDraw()}})};
 addEventListener('resize',()=>{if(FO.on)foDraw()});
 // ---------- laboratorio dun pad: onda con recorte, ton, filtro, saturación, lo-fi, robot, eco, reverb, envolvente ----------
+// =====================================================================
+// BANCOS DO FOLEY: gardar a rexilla con nome (neste aparato) e levala ao Drive de cada quen
+// como ficheiro .sonfoley (zip con WAV + banco.json) usando o menú de compartir; cargala
+// desde un ficheiro (Arquivos/Drive) ou desde a ligazón dun ficheiro de Drive compartido.
+// =====================================================================
+function foWav(d){const n=d.data.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,d.sr,true);v.setUint32(28,d.sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d.data[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([b],{type:'audio/wav'})}
+async function foUnwav(buf){const v=new DataView(buf);
+ if(v.getUint32(0,false)===0x52494646&&v.getUint32(8,false)===0x57415645){let o=12,sr=44100,ch=1,bits=16;
+  while(o+8<=v.byteLength){const id=v.getUint32(o,false),sz=v.getUint32(o+4,true);
+   if(id===0x666d7420){ch=v.getUint16(o+10,true);sr=v.getUint32(o+12,true);bits=v.getUint16(o+22,true)}
+   else if(id===0x64617461&&bits===16){const n=Math.floor(Math.min(sz,v.byteLength-o-8)/2/ch),x=new Float32Array(n);for(let i=0;i<n;i++){let s2=0;for(let c=0;c<ch;c++)s2+=v.getInt16(o+8+(i*ch+c)*2,true);x[i]=s2/ch/32768}return {sr,data:x}}
+   o+=8+sz+(sz&1)}}
+ ac();const ab=await ctx.decodeAudioData(buf.slice(0));const x=new Float32Array(ab.length);for(let c=0;c<ab.numberOfChannels;c++){const y=ab.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=y[i]/ab.numberOfChannels}return {sr:ab.sampleRate,data:x}}
+function foUnzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder(),out={};let o=0;
+ while(o+30<=buf.byteLength&&v.getUint32(o,true)===0x04034b50){const m=v.getUint16(o+8,true),cs=v.getUint32(o+18,true),nl=v.getUint16(o+26,true),el=v.getUint16(o+28,true),nm=td.decode(u8.subarray(o+30,o+30+nl)),d0=o+30+nl+el;
+  if(m!==0)throw new Error('zip');out[nm]=buf.slice(d0,d0+cs);o=d0+cs}
+ return out}
+async function foPack(name){
+ const files=[],pads=[];
+ for(let i=0;i<16;i++){const p=FO.pads[i];if(!p||!FO.raw[i]){pads.push(null);continue}const fn=String(i+1).padStart(2,'0')+'-'+(p.label||'son').replace(/[^\p{L}\p{N} _-]+/gu,'').trim().replace(/\s+/g,'_').slice(0,24)+'.wav';
+  files.push({name:fn,blob:foWav(FO.raw[i])});pads.push({label:p.label||'',fx:p.fx||{},t0:p.t0||0,t1:p.t1||1,dur:p.dur||0,file:fn})}
+ const meta={app:'sondoxou',tipo:'foley',v:1,nome:name,n:FO.n,data:new Date().toISOString(),pads};
+ files.unshift({name:'banco.json',blob:new Blob([JSON.stringify(meta,null,1)],{type:'application/json'})});
+ return makeZip(files)}
+async function foUnpack(buf){const z=foUnzip(buf),mj=z['banco.json'];if(!mj)throw new Error(T('bkBad'));const meta=JSON.parse(new TextDecoder().decode(mj));
+ if(meta.tipo!=='foley')throw new Error(T('bkBad'));const raws=[];
+ for(let i=0;i<16;i++){const p=meta.pads[i];if(p&&p.file&&z[p.file])raws[i]=await foUnwav(z[p.file])}
+ return {meta,raws}}
+async function foApplyBank(meta,raws){
+ foStopAll();for(let i=0;i<16;i++){await DB.del('blob',foK(i))}
+ FO.pads=[];FO.raw=[];FO.bufs=[];FO.revs=[];FO.pk=[];FO.armed=-1;
+ for(let i=0;i<16;i++){const p=meta.pads[i];if(!p||!raws[i])continue;FO.pads[i]={label:p.label||'',fx:p.fx||{},t0:p.t0||0,t1:p.t1||1,dur:raws[i].data.length/raws[i].sr};FO.raw[i]=raws[i];await DB.put('blob',raws[i],foK(i))}
+ if(meta.n===16||meta.n===12){FO.n=meta.n;ls.set('sdx-fo-n',String(FO.n))}
+ await foSaveMeta();FO.hint=T('bkLoaded',{b:meta.nome||''});foDraw()}
+// ligazóns de bancos en Drive (de calquera conta de Drive: compañía, persoas…), gardadas neste aparato
+function foLinks(){try{return JSON.parse(ls.get('sdx-fo-links','[]'))||[]}catch(e){return []}}
+function foLinkAdd(id,nome){const l=foLinks().filter(x=>x.id!==id);l.unshift({id,nome:nome||'',data:new Date().toISOString()});ls.set('sdx-fo-links',JSON.stringify(l.slice(0,30)))}
+const foBkKey=()=>'fobanks:'+(FO.acct||foAcct());
+async function foBanks(){const l=await DB.get('meta',foBkKey());return Array.isArray(l)?l:[]}
+async function foShareFile(blob,name){
+ const f=new File([blob],name,{type:'application/zip'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return 'share'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return 'download'}
+const foFileName=n=>(n||'foley').replace(/[\\/:*?"<>|]+/g,'-').trim()+'.sonfoley';
+async function openBanks(){
+ const list=await foBanks(),urls0=foLinks(),has=FO.pads.some(Boolean),who=user?(user.email||'').replace(/@.*/,''):T('foNoAcc');
+ openSheet(`<h3>${esc(T('bkT'))}</h3><p class="hint">${esc(T('bkWho',{u:who}))}</p>
+  <label class="l" for="bkN">${esc(T('bkName'))}</label>
+  <div class="drow" style="margin-top:0"><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="${esc(T('bkNamePh'))}"></div>
+  <div class="drow"><button class="hb pri" id="bkDrive"${has?'':' disabled'}>${esc(T('bkDrive'))}</button><button class="hb" id="bkSave"${has?'':' disabled'}>${esc(T('bkSave'))}</button></div>
+  <p class="hint">${esc(T('bkDriveH'))}</p>
+  <label class="l">${esc(T('bkOpen'))}</label>
+  <div class="drow" style="margin-top:0"><button class="hb" id="bkFile">${esc(T('bkFile'))}</button></div>
+  <div class="drow" style="flex-wrap:nowrap"><input type="text" id="bkUrl" style="min-width:0;flex:1" placeholder="https://drive.google.com/file/d/…" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="hb" id="bkUrlGo" style="flex:none">${esc(T('bkLoad'))}</button></div>
+  <p class="hint">${esc(T('bkUrlH'))}</p>
+  ${urls0.length?`<label class="l">${esc(T('bkLinks'))}</label><div class="bkl" id="bkLk">${urls0.map((x,k)=>`<div class="bkr" data-k="${k}"><b>${esc(x.nome||'Drive')}</b><small>${esc(x.id.slice(0,10))}… · ${new Date(x.data).toLocaleDateString()}</small><button class="hb" data-u="load">${esc(T('bkLoad'))}</button><span></span><button class="hb del" data-u="del">✕</button></div>`).join('')}</div>`:''}
+  ${list.length?`<label class="l">${esc(T('bkHere'))}</label><div class="bkl">${list.map(b=>`<div class="bkr" data-id="${esc(b.id)}"><b>${esc(b.nome)}</b><small>${b.cnt} · ${new Date(b.data).toLocaleDateString()}</small><button class="hb" data-a="load">${esc(T('bkLoad'))}</button><button class="hb" data-a="drive" aria-label="Drive">${esc(T('bkToDrive'))}</button><button class="hb del" data-a="del" aria-label="${esc(T('foDel'))}">✕</button></div>`).join('')}</div>`:''}
+  <p class="hint" id="bkMsg"></p>
+  <div class="drow"><button class="hb" data-x>${esc(T('close'))}</button></div>`,()=>{
+  const msg=t=>{$('bkMsg').textContent=t||''},nm=()=>$('bkN').value.trim()||T('bkDefault',{d:new Date().toLocaleDateString()});
+  const okReplace=()=>!FO.pads.some(Boolean)||confirm(T('bkReplace'));
+  $('bkDrive').onclick=async()=>{msg(T('bkMaking'));const z=await foPack(nm());const r=await foShareFile(z,foFileName(nm()));msg(r==='download'?T('bkDown'):r==='share'?T('bkShared'):'')};
+  $('bkSave').onclick=async()=>{const id=uid(),n=nm(),z=await foPack(n),l=await foBanks();await DB.put('blob',z,'fobank:'+id);
+   l.unshift({id,nome:n,cnt:FO.pads.filter(Boolean).length,data:new Date().toISOString()});await DB.put('meta',l,foBkKey());closeSheet();await openBanks();$('bkN').value=n};
+  $('bkFile').onclick=()=>$('foFile').click();
+  const fromId=async id=>{if(!okReplace())return;msg(T('bkLoading'));
+   try{const r=await fetch(gdUrl(id),{credentials:'omit'}),ct=r.headers.get('content-type')||'';if(!r.ok||/text\/html/.test(ct))throw new Error(T('bkUrlPriv'));
+    const{meta,raws}=await foUnpack(await r.arrayBuffer());await foApplyBank(meta,raws);foLinkAdd(id,meta.nome);closeSheet()}catch(e){msg(T('err')+(e.message||e))}};
+  $('bkUrlGo').onclick=()=>{const u=$('bkUrl').value.trim(),m=u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/);if(!m)return msg(T('bkUrlBad'));fromId(m[1])};
+  const LK=$('bkLk');if(LK)LK.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const k=+b.closest('[data-k]').dataset.k,l=foLinks();if(!l[k])return;
+   if(b.dataset.u==='del'){l.splice(k,1);ls.set('sdx-fo-links',JSON.stringify(l));closeSheet();openBanks();return}fromId(l[k].id)};
+  const L=body.querySelector('.bkl');if(L)L.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,l=await foBanks(),bk=l.find(x=>x.id===id);if(!bk)return;
+   if(b.dataset.a==='del'){if(!confirm(T('bkDelQ',{b:bk.nome})))return;await DB.del('blob','fobank:'+id);await DB.put('meta',l.filter(x=>x.id!==id),foBkKey());closeSheet();openBanks();return}
+   const z=await DB.get('blob','fobank:'+id);if(!z)return msg(T('bkBad'));
+   if(b.dataset.a==='drive'){const r=await foShareFile(z,foFileName(bk.nome));msg(r==='download'?T('bkDown'):r==='share'?T('bkShared'):'');return}
+   if(!okReplace())return;try{const{meta,raws}=await foUnpack(await z.arrayBuffer());await foApplyBank(meta,raws);closeSheet()}catch(err){msg(T('err')+(err.message||err))}};
+ });
+}
+$('foBk').onclick=openBanks;
+$('foFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(FO.pads.some(Boolean)&&!confirm(T('bkReplace')))return;
+ try{const{meta,raws}=await foUnpack(await f.arrayBuffer());await foApplyBank(meta,raws);closeSheet()}catch(err){const m=$('bkMsg');if(m)m.textContent=T('err')+(err.message||err);else{FO.hint=T('err')+(err.message||err);foDraw()}}};
 let foLab=null;
 const FOPRE={orig:{},monstro:{st:-10,flt:-35,sat:20},trasno:{st:9,flt:15},radio:{flt:45,sat:35,lofi:20},telefono:{flt:70,sat:25,lofi:45},robot:{robot:45,st:-2,eW:.25,eT:.09,eF:.35},
  cova:{rW:.7,rS:85,flt:-15},espazo:{eW:.5,eT:.42,eF:.6,rW:.45,rS:70},lofi:{lofi:75,sat:15},xigante:{st:-17,rW:.35,rS:60,flt:-40}};
